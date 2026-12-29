@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -105,7 +105,8 @@ class BillCard extends StatelessWidget {
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
                               color: _categoryColor.withOpacity(0.12),
                               borderRadius: BorderRadius.circular(6),
@@ -113,7 +114,7 @@ class BillCard extends StatelessWidget {
                             child: Text(
                               bill.category,
                               style: TextStyle(
-                                                                fontSize: 10,
+                                fontSize: 10,
                                 fontWeight: FontWeight.w500,
                                 color: _categoryColor,
                               ),
@@ -121,7 +122,9 @@ class BillCard extends StatelessWidget {
                           ),
                           if (bill.storeName != null) ...[
                             const SizedBox(width: 6),
-                            const Text('â€¢', style: TextStyle(color: AppColors.textSecondaryLight)),
+                            const Text('â€¢',
+                                style: TextStyle(
+                                    color: AppColors.textSecondaryLight)),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
@@ -139,7 +142,8 @@ class BillCard extends StatelessWidget {
                 ),
                 // Warranty status badge
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: _statusColor.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(8),
@@ -148,7 +152,7 @@ class BillCard extends StatelessWidget {
                   child: Text(
                     _statusLabel,
                     style: TextStyle(
-                                            fontSize: 11,
+                      fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: _statusColor,
                     ),
@@ -191,17 +195,20 @@ class BillCard extends StatelessWidget {
             ),
 
             // Depreciation info
-            if (bill.currentValue != null && bill.currentValue! < bill.purchaseAmount) ...[
+            if (bill.currentValue != null &&
+                bill.currentValue! < bill.purchaseAmount) ...[
               const SizedBox(height: 12),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
                   color: AppColors.warning.withOpacity(0.08),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.trending_down_rounded, color: AppColors.warning, size: 16),
+                    const Icon(Icons.trending_down_rounded,
+                        color: AppColors.warning, size: 16),
                     const SizedBox(width: 8),
                     Text(
                       'Current Value: ${CurrencyUtils.format(bill.currentValue!)}',
@@ -296,4 +303,3 @@ class _InfoItem extends StatelessWidget {
     );
   }
 }
-

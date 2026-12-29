@@ -54,24 +54,39 @@ class _BillFormPageState extends State<BillFormPage> {
     final ocr = widget.ocrData;
     final existing = widget.existingBill;
 
-    _productNameController = TextEditingController(text: existing?.productName ?? ocr?.productName ?? '');
-    _billNumberController = TextEditingController(text: existing?.billNumber ?? ocr?.billNumber ?? '');
+    _productNameController = TextEditingController(
+        text: existing?.productName ?? ocr?.productName ?? '');
+    _billNumberController = TextEditingController(
+        text: existing?.billNumber ?? ocr?.billNumber ?? '');
     _amountController = TextEditingController(
-        text: existing?.purchaseAmount.toString() ?? ocr?.purchaseAmount?.toString() ?? '');
+        text: existing?.purchaseAmount.toString() ??
+            ocr?.purchaseAmount?.toString() ??
+            '');
     _taxAmountController = TextEditingController(
-        text: existing?.taxAmount?.toString() ?? ocr?.taxAmount?.toString() ?? '');
-    _serialController = TextEditingController(text: existing?.serialNumber ?? ocr?.serialNumber ?? '');
-    _imeiController = TextEditingController(text: existing?.imeiNumber ?? ocr?.imeiNumber ?? '');
-    _modelController = TextEditingController(text: existing?.modelNumber ?? ocr?.modelNumber ?? '');
-    _brandController = TextEditingController(text: existing?.brandName ?? ocr?.brandName ?? '');
-    _storeController = TextEditingController(text: existing?.storeName ?? ocr?.storeName ?? '');
-    _gstController = TextEditingController(text: existing?.gstNumber ?? ocr?.gstNumber ?? '');
+        text: existing?.taxAmount?.toString() ??
+            ocr?.taxAmount?.toString() ??
+            '');
+    _serialController = TextEditingController(
+        text: existing?.serialNumber ?? ocr?.serialNumber ?? '');
+    _imeiController = TextEditingController(
+        text: existing?.imeiNumber ?? ocr?.imeiNumber ?? '');
+    _modelController = TextEditingController(
+        text: existing?.modelNumber ?? ocr?.modelNumber ?? '');
+    _brandController = TextEditingController(
+        text: existing?.brandName ?? ocr?.brandName ?? '');
+    _storeController = TextEditingController(
+        text: existing?.storeName ?? ocr?.storeName ?? '');
+    _gstController = TextEditingController(
+        text: existing?.gstNumber ?? ocr?.gstNumber ?? '');
     _notesController = TextEditingController(text: existing?.notes ?? '');
     _warrantyMonthsController = TextEditingController(
-        text: existing?.warrantyMonths?.toString() ?? ocr?.warrantyMonths?.toString() ?? '');
+        text: existing?.warrantyMonths?.toString() ??
+            ocr?.warrantyMonths?.toString() ??
+            '');
 
     _selectedCategory = existing?.category ?? ocr?.category ?? 'Electronics';
-    _purchaseDate = existing?.purchaseDate ?? ocr?.purchaseDate ?? DateTime.now();
+    _purchaseDate =
+        existing?.purchaseDate ?? ocr?.purchaseDate ?? DateTime.now();
   }
 
   @override
@@ -103,17 +118,33 @@ class _BillFormPageState extends State<BillFormPage> {
       productName: _productNameController.text.trim(),
       category: _selectedCategory,
       purchaseDate: _purchaseDate,
-      billNumber: _billNumberController.text.trim().isNotEmpty ? _billNumberController.text.trim() : null,
+      billNumber: _billNumberController.text.trim().isNotEmpty
+          ? _billNumberController.text.trim()
+          : null,
       warrantyMonths: int.tryParse(_warrantyMonthsController.text),
       purchaseAmount: double.parse(_amountController.text.replaceAll(',', '')),
       taxAmount: double.tryParse(_taxAmountController.text),
-      serialNumber: _serialController.text.trim().isNotEmpty ? _serialController.text.trim() : null,
-      imeiNumber: _imeiController.text.trim().isNotEmpty ? _imeiController.text.trim() : null,
-      modelNumber: _modelController.text.trim().isNotEmpty ? _modelController.text.trim() : null,
-      brandName: _brandController.text.trim().isNotEmpty ? _brandController.text.trim() : null,
-      storeName: _storeController.text.trim().isNotEmpty ? _storeController.text.trim() : null,
-      gstNumber: _gstController.text.trim().isNotEmpty ? _gstController.text.trim() : null,
-      notes: _notesController.text.trim().isNotEmpty ? _notesController.text.trim() : null,
+      serialNumber: _serialController.text.trim().isNotEmpty
+          ? _serialController.text.trim()
+          : null,
+      imeiNumber: _imeiController.text.trim().isNotEmpty
+          ? _imeiController.text.trim()
+          : null,
+      modelNumber: _modelController.text.trim().isNotEmpty
+          ? _modelController.text.trim()
+          : null,
+      brandName: _brandController.text.trim().isNotEmpty
+          ? _brandController.text.trim()
+          : null,
+      storeName: _storeController.text.trim().isNotEmpty
+          ? _storeController.text.trim()
+          : null,
+      gstNumber: _gstController.text.trim().isNotEmpty
+          ? _gstController.text.trim()
+          : null,
+      notes: _notesController.text.trim().isNotEmpty
+          ? _notesController.text.trim()
+          : null,
       warrantyStatus: WarrantyStatus.noWarranty,
       createdAt: widget.existingBill?.createdAt ?? DateTime.now(),
       updatedAt: DateTime.now(),
@@ -141,7 +172,8 @@ class _BillFormPageState extends State<BillFormPage> {
     return BlocListener<BillBloc, BillState>(
       listener: (context, state) {
         if (state is BillCreatedState || state is BillUpdatedState) {
-          BBSnackbar.showSuccess(context, _isEditing ? 'Bill updated!' : 'Bill saved successfully!');
+          BBSnackbar.showSuccess(context,
+              _isEditing ? 'Bill updated!' : 'Bill saved successfully!');
           context.go('/home');
         } else if (state is BillLimitReachedState) {
           context.go('/subscription', extra: true);
@@ -160,7 +192,8 @@ class _BillFormPageState extends State<BillFormPage> {
             if (widget.ocrData != null)
               Container(
                 margin: const EdgeInsets.only(right: 16),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: AppColors.accent.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(8),
@@ -168,11 +201,15 @@ class _BillFormPageState extends State<BillFormPage> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.auto_awesome_rounded, size: 14, color: AppColors.accent),
+                    const Icon(Icons.auto_awesome_rounded,
+                        size: 14, color: AppColors.accent),
                     const SizedBox(width: 4),
                     Text(
                       'AI Filled',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.accent),
+                      style: Theme.of(context)
+                          .textTheme
+                          .labelSmall
+                          ?.copyWith(color: AppColors.accent),
                     ),
                   ],
                 ),
@@ -203,7 +240,9 @@ class _BillFormPageState extends State<BillFormPage> {
                       child: BlocBuilder<BillBloc, BillState>(
                         builder: (ctx, state) {
                           return BBButton(
-                            label: _currentStep == 2 ? (_isEditing ? 'Update Bill' : 'Save Bill') : 'Continue',
+                            label: _currentStep == 2
+                                ? (_isEditing ? 'Update Bill' : 'Save Bill')
+                                : 'Continue',
                             onPressed: details.onStepContinue ?? () {},
                             isLoading: state is BillLoadingState,
                           );
@@ -227,13 +266,15 @@ class _BillFormPageState extends State<BillFormPage> {
               Step(
                 title: const Text('Product Info'),
                 isActive: _currentStep >= 0,
-                state: _currentStep > 0 ? StepState.complete : StepState.indexed,
+                state:
+                    _currentStep > 0 ? StepState.complete : StepState.indexed,
                 content: _buildProductInfoStep(),
               ),
               Step(
                 title: const Text('Bill Details'),
                 isActive: _currentStep >= 1,
-                state: _currentStep > 1 ? StepState.complete : StepState.indexed,
+                state:
+                    _currentStep > 1 ? StepState.complete : StepState.indexed,
                 content: _buildBillDetailsStep(),
               ),
               Step(
@@ -256,7 +297,8 @@ class _BillFormPageState extends State<BillFormPage> {
           label: 'Product Name *',
           hint: 'e.g., Samsung Galaxy S24',
           prefixIcon: Icons.shopping_bag_outlined,
-          validator: (v) => v == null || v.isEmpty ? 'Product name is required' : null,
+          validator: (v) =>
+              v == null || v.isEmpty ? 'Product name is required' : null,
         ),
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
@@ -321,7 +363,8 @@ class _BillFormPageState extends State<BillFormPage> {
             decoration: InputDecoration(
               labelText: 'Purchase Date *',
               prefixIcon: const Icon(Icons.calendar_today_outlined),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
             child: Text(DateFormat('dd MMM yyyy').format(_purchaseDate)),
           ),
@@ -335,7 +378,8 @@ class _BillFormPageState extends State<BillFormPage> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           validator: (v) {
             if (v == null || v.isEmpty) return 'Amount is required';
-            if (double.tryParse(v.replaceAll(',', '')) == null) return 'Enter valid amount';
+            if (double.tryParse(v.replaceAll(',', '')) == null)
+              return 'Enter valid amount';
             return null;
           },
         ),
@@ -394,11 +438,15 @@ class _BillFormPageState extends State<BillFormPage> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 20),
+                  const Icon(Icons.check_circle_rounded,
+                      color: AppColors.success, size: 20),
                   const SizedBox(width: 8),
                   Text(
                     'Warranty ends: ${DateFormat('dd MMM yyyy').format(warrantyEnd)}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.success),
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(color: AppColors.success),
                   ),
                 ],
               ),

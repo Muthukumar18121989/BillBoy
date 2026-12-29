@@ -25,6 +25,7 @@ abstract class WarrantyState extends Equatable {
 }
 
 class WarrantyInitialState extends WarrantyState {}
+
 class WarrantyLoadingState extends WarrantyState {}
 
 class WarrantyLoadedState extends WarrantyState {
@@ -52,12 +53,14 @@ class WarrantyBloc extends Bloc<WarrantyEvent, WarrantyState> {
     on<WarrantyLoadExpiringEvent>(_onLoadExpiring);
   }
 
-  Future<void> _onLoadExpiring(WarrantyLoadExpiringEvent event, Emitter<WarrantyState> emit) async {
+  Future<void> _onLoadExpiring(
+      WarrantyLoadExpiringEvent event, Emitter<WarrantyState> emit) async {
     emit(WarrantyLoadingState());
     final result = await _repository.getExpiringWarranties(event.days);
     result.fold(
       (failure) => emit(WarrantyErrorState(failure.message)),
-      (bills) => emit(WarrantyLoadedState(expiringBills: bills, days: event.days)),
+      (bills) =>
+          emit(WarrantyLoadedState(expiringBills: bills, days: event.days)),
     );
   }
 }

@@ -73,9 +73,11 @@ class _SearchPageState extends State<SearchPage> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.search_off_rounded, size: 64, color: AppColors.textSecondaryLight),
+                          const Icon(Icons.search_off_rounded,
+                              size: 64, color: AppColors.textSecondaryLight),
                           const SizedBox(height: 16),
-                          Text('No results for "${state.query}"', style: Theme.of(context).textTheme.titleMedium),
+                          Text('No results for "${state.query}"',
+                              style: Theme.of(context).textTheme.titleMedium),
                         ],
                       ),
                     );

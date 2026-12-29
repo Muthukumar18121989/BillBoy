@@ -6,7 +6,8 @@ import 'package:billboy/core/utils/either.dart';
 import 'package:billboy/domain/entities/subscription_entity.dart';
 import 'package:billboy/domain/repositories/subscription_repository.dart';
 
-class MockSubscriptionRepository extends Mock implements SubscriptionRepository {}
+class MockSubscriptionRepository extends Mock
+    implements SubscriptionRepository {}
 
 SubscriptionEntity _makeSub({
   SubscriptionPlan plan = SubscriptionPlan.free,
@@ -65,14 +66,16 @@ void main() {
 
     test('active trial user can add a bill', () async {
       final trialEnd = DateTime.now().add(const Duration(days: 3));
-      service.updateCache(_makeSub(plan: SubscriptionPlan.trial, trialEnd: trialEnd));
+      service.updateCache(
+          _makeSub(plan: SubscriptionPlan.trial, trialEnd: trialEnd));
 
       expect(await service.canAddBill('user-1'), isTrue);
     });
 
     test('expired trial user is treated as free', () async {
       final trialEnd = DateTime.now().subtract(const Duration(days: 1));
-      final expiredSub = _makeSub(plan: SubscriptionPlan.trial, trialEnd: trialEnd);
+      final expiredSub =
+          _makeSub(plan: SubscriptionPlan.trial, trialEnd: trialEnd);
       service.updateCache(expiredSub);
       when(() => repo.getSubscription('user-1'))
           .thenAnswer((_) async => Right(expiredSub));
@@ -82,7 +85,8 @@ void main() {
       expect(await service.canAddBill('user-1'), isFalse);
     });
 
-    test('shouldShowAds returns false for pro user regardless of debug mode', () {
+    test('shouldShowAds returns false for pro user regardless of debug mode',
+        () {
       // Pro users never see ads, even if adsEnabled flag is on
       service.updateCache(_makeSub(plan: SubscriptionPlan.pro));
       expect(service.shouldShowAds(), isFalse);
@@ -90,7 +94,8 @@ void main() {
 
     test('shouldShowAds returns false for active trial user', () {
       final trialEnd = DateTime.now().add(const Duration(days: 3));
-      service.updateCache(_makeSub(plan: SubscriptionPlan.trial, trialEnd: trialEnd));
+      service.updateCache(
+          _makeSub(plan: SubscriptionPlan.trial, trialEnd: trialEnd));
       expect(service.shouldShowAds(), isFalse);
     });
   });

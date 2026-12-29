@@ -56,7 +56,9 @@ class _SignUpPageState extends State<SignUpPage> {
           fullName: _nameController.text.trim(),
           email: _emailController.text.trim(),
           password: _passwordController.text,
-          phone: _phoneController.text.trim().isNotEmpty ? _phoneController.text.trim() : null,
+          phone: _phoneController.text.trim().isNotEmpty
+              ? _phoneController.text.trim()
+              : null,
         ));
   }
 
@@ -97,7 +99,6 @@ class _SignUpPageState extends State<SignUpPage> {
                       ),
                 ).animate().fadeIn(delay: 100.ms),
                 const SizedBox(height: 32),
-
                 Form(
                   key: _formKey,
                   child: Column(
@@ -107,7 +108,9 @@ class _SignUpPageState extends State<SignUpPage> {
                         label: 'Full Name',
                         hint: 'Enter your full name',
                         prefixIcon: Icons.person_outline,
-                        validator: (v) => v == null || v.isEmpty ? 'Full name is required' : null,
+                        validator: (v) => v == null || v.isEmpty
+                            ? 'Full name is required'
+                            : null,
                       ).animate().fadeIn(delay: 150.ms).slideY(begin: 0.2),
 
                       const SizedBox(height: 14),
@@ -119,8 +122,10 @@ class _SignUpPageState extends State<SignUpPage> {
                         keyboardType: TextInputType.emailAddress,
                         prefixIcon: Icons.email_outlined,
                         validator: (v) {
-                          if (v == null || v.isEmpty) return 'Email is required';
-                          if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(v)) return 'Invalid email';
+                          if (v == null || v.isEmpty)
+                            return 'Email is required';
+                          if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(v))
+                            return 'Invalid email';
                           return null;
                         },
                       ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.2),
@@ -145,14 +150,19 @@ class _SignUpPageState extends State<SignUpPage> {
                         prefixIcon: Icons.lock_outline,
                         suffixIcon: IconButton(
                           icon: Icon(
-                            _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                            _obscurePassword
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
                             color: AppColors.textSecondaryLight,
                           ),
-                          onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                          onPressed: () => setState(
+                              () => _obscurePassword = !_obscurePassword),
                         ),
                         validator: (v) {
-                          if (v == null || v.isEmpty) return 'Password is required';
-                          if (v.length < 8) return 'At least 8 characters required';
+                          if (v == null || v.isEmpty)
+                            return 'Password is required';
+                          if (v.length < 8)
+                            return 'At least 8 characters required';
                           if (!RegExp(r'(?=.*[A-Z])(?=.*[0-9])').hasMatch(v)) {
                             return 'Include uppercase and number';
                           }
@@ -170,13 +180,17 @@ class _SignUpPageState extends State<SignUpPage> {
                         prefixIcon: Icons.lock_outline,
                         suffixIcon: IconButton(
                           icon: Icon(
-                            _obscureConfirm ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                            _obscureConfirm
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
                             color: AppColors.textSecondaryLight,
                           ),
-                          onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                          onPressed: () => setState(
+                              () => _obscureConfirm = !_obscureConfirm),
                         ),
                         validator: (v) {
-                          if (v != _passwordController.text) return 'Passwords do not match';
+                          if (v != _passwordController.text)
+                            return 'Passwords do not match';
                           return null;
                         },
                       ).animate().fadeIn(delay: 350.ms).slideY(begin: 0.2),
@@ -192,7 +206,8 @@ class _SignUpPageState extends State<SignUpPage> {
                             height: 24,
                             child: Checkbox(
                               value: _acceptedTerms,
-                              onChanged: (v) => setState(() => _acceptedTerms = v ?? false),
+                              onChanged: (v) =>
+                                  setState(() => _acceptedTerms = v ?? false),
                               activeColor: AppColors.primary,
                             ),
                           ),
@@ -206,13 +221,17 @@ class _SignUpPageState extends State<SignUpPage> {
                                   TextSpan(
                                     text: 'Terms of Service',
                                     recognizer: _termsTap,
-                                    style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
+                                    style: const TextStyle(
+                                        color: AppColors.primary,
+                                        fontWeight: FontWeight.w600),
                                   ),
                                   const TextSpan(text: ' and '),
                                   TextSpan(
                                     text: 'Privacy Policy',
                                     recognizer: _privacyTap,
-                                    style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
+                                    style: const TextStyle(
+                                        color: AppColors.primary,
+                                        fontWeight: FontWeight.w600),
                                   ),
                                 ],
                               ),

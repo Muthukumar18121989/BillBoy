@@ -14,7 +14,9 @@ class DepreciationCalculator {
     final yearsElapsed = now.difference(purchaseDate).inDays / 365.0;
 
     double currentValue = purchaseAmount;
-    for (int year = 0; year < yearsElapsed.floor() && year < categoryRules.length; year++) {
+    for (int year = 0;
+        year < yearsElapsed.floor() && year < categoryRules.length;
+        year++) {
       currentValue -= purchaseAmount * (categoryRules[year] / 100);
     }
 
@@ -22,7 +24,8 @@ class DepreciationCalculator {
     final partialYear = yearsElapsed - yearsElapsed.floor();
     final yearIndex = yearsElapsed.floor().clamp(0, categoryRules.length - 1);
     if (partialYear > 0 && yearIndex < categoryRules.length) {
-      currentValue -= purchaseAmount * (categoryRules[yearIndex] / 100) * partialYear;
+      currentValue -=
+          purchaseAmount * (categoryRules[yearIndex] / 100) * partialYear;
     }
 
     return currentValue.clamp(0.0, purchaseAmount);

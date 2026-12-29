@@ -31,9 +31,18 @@ void main() {
     });
 
     test('warrantyStatusLabel returns correct status', () {
-      expect(AppDateUtils.warrantyStatusLabel(DateTime.now().subtract(const Duration(days: 1))), 'Expired');
-      expect(AppDateUtils.warrantyStatusLabel(DateTime.now().add(const Duration(days: 15))), 'Expiring Soon');
-      expect(AppDateUtils.warrantyStatusLabel(DateTime.now().add(const Duration(days: 90))), 'Active');
+      expect(
+          AppDateUtils.warrantyStatusLabel(
+              DateTime.now().subtract(const Duration(days: 1))),
+          'Expired');
+      expect(
+          AppDateUtils.warrantyStatusLabel(
+              DateTime.now().add(const Duration(days: 15))),
+          'Expiring Soon');
+      expect(
+          AppDateUtils.warrantyStatusLabel(
+              DateTime.now().add(const Duration(days: 90))),
+          'Active');
     });
   });
 }

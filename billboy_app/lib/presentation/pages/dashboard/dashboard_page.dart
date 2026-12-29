@@ -109,10 +109,11 @@ class _DashboardPageState extends State<DashboardPage> {
                   children: [
                     Text(
                       'BillBoy',
-                      style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      style:
+                          Theme.of(context).textTheme.headlineLarge?.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
                     ),
                     Text(
                       'Your bill manager',
@@ -150,7 +151,8 @@ class _DashboardPageState extends State<DashboardPage> {
           const SizedBox(height: 16),
           BBSearchBar(
             controller: _searchController,
-            onChanged: (query) => context.read<BillBloc>().add(BillSearchEvent(query)),
+            onChanged: (query) =>
+                context.read<BillBloc>().add(BillSearchEvent(query)),
             onFilter: () => _showFilterSheet(context),
           ),
           const SizedBox(height: 16),
@@ -229,7 +231,8 @@ class _DashboardPageState extends State<DashboardPage> {
   Widget _buildWarrantyAlerts() {
     return BlocBuilder<DashboardBloc, DashboardState>(
       builder: (context, state) {
-        if (state is! DashboardLoadedState || state.expiringWarranties.isEmpty) {
+        if (state is! DashboardLoadedState ||
+            state.expiringWarranties.isEmpty) {
           return const SizedBox.shrink();
         }
         return Padding(
@@ -239,7 +242,8 @@ class _DashboardPageState extends State<DashboardPage> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
+                  const Icon(Icons.warning_amber_rounded,
+                      color: AppColors.warning, size: 20),
                   const SizedBox(width: 8),
                   Text(
                     'Warranty Alerts',
@@ -289,12 +293,16 @@ class _DashboardPageState extends State<DashboardPage> {
                       PopupMenuButton<String>(
                         icon: const Icon(Icons.more_vert_rounded, size: 20),
                         onSelected: (value) {
-                          if (value == 'csv') context.read<BillBloc>().add(BillExportCsvEvent());
-                          if (value == 'pdf') context.read<BillBloc>().add(BillExportPdfEvent());
+                          if (value == 'csv')
+                            context.read<BillBloc>().add(BillExportCsvEvent());
+                          if (value == 'pdf')
+                            context.read<BillBloc>().add(BillExportPdfEvent());
                         },
                         itemBuilder: (_) => const [
-                          PopupMenuItem(value: 'csv', child: Text('Export CSV')),
-                          PopupMenuItem(value: 'pdf', child: Text('Export PDF')),
+                          PopupMenuItem(
+                              value: 'csv', child: Text('Export CSV')),
+                          PopupMenuItem(
+                              value: 'pdf', child: Text('Export PDF')),
                         ],
                       ),
                     ],
@@ -325,7 +333,8 @@ class _DashboardPageState extends State<DashboardPage> {
               }
               if (state is BillErrorState) {
                 return Center(
-                  child: Text(state.message, style: const TextStyle(color: AppColors.error)),
+                  child: Text(state.message,
+                      style: const TextStyle(color: AppColors.error)),
                 );
               }
               return const SizedBox.shrink();
@@ -393,7 +402,8 @@ class _FilterSheetState extends State<_FilterSheet> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(24, 24, 24, MediaQuery.of(context).viewInsets.bottom + 24),
+      padding: EdgeInsets.fromLTRB(
+          24, 24, 24, MediaQuery.of(context).viewInsets.bottom + 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -409,14 +419,20 @@ class _FilterSheetState extends State<_FilterSheet> {
             ),
           ),
           const SizedBox(height: 20),
-          Text('Filter & Sort', style: Theme.of(context).textTheme.headlineSmall),
+          Text('Filter & Sort',
+              style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 20),
           // Sort
           Text('Sort By', style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
-            children: ['Purchase Date', 'Amount', 'Product Name', 'Warranty End'].map((s) {
+            children: [
+              'Purchase Date',
+              'Amount',
+              'Product Name',
+              'Warranty End'
+            ].map((s) {
               return ChoiceChip(
                 label: Text(s),
                 selected: _sortBy == s,
@@ -426,15 +442,18 @@ class _FilterSheetState extends State<_FilterSheet> {
           ),
           const SizedBox(height: 20),
           // Warranty Status
-          Text('Warranty Status', style: Theme.of(context).textTheme.titleSmall),
+          Text('Warranty Status',
+              style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
-            children: ['Active', 'Expiring Soon', 'Expired', 'No Warranty'].map((s) {
+            children:
+                ['Active', 'Expiring Soon', 'Expired', 'No Warranty'].map((s) {
               return ChoiceChip(
                 label: Text(s),
                 selected: _warrantyStatus == s,
-                onSelected: (_) => setState(() => _warrantyStatus = _warrantyStatus == s ? null : s),
+                onSelected: (_) => setState(
+                    () => _warrantyStatus = _warrantyStatus == s ? null : s),
               );
             }).toList(),
           ),

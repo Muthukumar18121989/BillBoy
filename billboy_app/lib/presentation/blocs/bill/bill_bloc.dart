@@ -18,7 +18,8 @@ class BillBloc extends Bloc<BillEvent, BillState> {
   static const _uuid = Uuid();
   static const _exportLimit = 10000; // Firestore's maximum query limit
 
-  BillBloc(this._repository, this._entitlementService) : super(BillInitialState()) {
+  BillBloc(this._repository, this._entitlementService)
+      : super(BillInitialState()) {
     on<BillLoadEvent>(_onLoad);
     on<BillLoadMoreEvent>(_onLoadMore);
     on<BillCreateEvent>(_onCreate);
@@ -50,7 +51,8 @@ class BillBloc extends Bloc<BillEvent, BillState> {
     );
   }
 
-  Future<void> _onLoadMore(BillLoadMoreEvent event, Emitter<BillState> emit) async {
+  Future<void> _onLoadMore(
+      BillLoadMoreEvent event, Emitter<BillState> emit) async {
     final currentState = state;
     if (currentState is! BillLoadedState || !currentState.hasMore) return;
 
@@ -203,7 +205,8 @@ class BillBloc extends Bloc<BillEvent, BillState> {
     final result = await _repository.searchBills(event.query);
     result.fold(
       (failure) => emit(BillErrorState(failure.message)),
-      (results) => emit(BillSearchResultState(results: results, query: event.query)),
+      (results) =>
+          emit(BillSearchResultState(results: results, query: event.query)),
     );
   }
 
@@ -211,7 +214,8 @@ class BillBloc extends Bloc<BillEvent, BillState> {
     add(BillLoadEvent(filter: event.filter));
   }
 
-  Future<void> _onExtractOcr(BillExtractOcrEvent event, Emitter<BillState> emit) async {
+  Future<void> _onExtractOcr(
+      BillExtractOcrEvent event, Emitter<BillState> emit) async {
     emit(BillOcrProcessingState());
     final result = event.isPdf
         ? await _repository.extractBillFromPdf(event.filePath)
@@ -222,10 +226,12 @@ class BillBloc extends Bloc<BillEvent, BillState> {
     );
   }
 
-  Future<void> _onExportCsv(BillExportCsvEvent event, Emitter<BillState> emit) =>
+  Future<void> _onExportCsv(
+          BillExportCsvEvent event, Emitter<BillState> emit) =>
       _export('csv', _repository.exportToCsv, emit);
 
-  Future<void> _onExportPdf(BillExportPdfEvent event, Emitter<BillState> emit) =>
+  Future<void> _onExportPdf(
+          BillExportPdfEvent event, Emitter<BillState> emit) =>
       _export('pdf', _repository.exportToPdf, emit);
 
   Future<void> _export(
@@ -258,7 +264,8 @@ class BillBloc extends Bloc<BillEvent, BillState> {
     if (warrantyEnd == null) return WarrantyStatus.noWarranty;
     final now = DateTime.now();
     if (now.isAfter(warrantyEnd)) return WarrantyStatus.expired;
-    if (warrantyEnd.difference(now).inDays <= 30) return WarrantyStatus.expiringSoon;
+    if (warrantyEnd.difference(now).inDays <= 30)
+      return WarrantyStatus.expiringSoon;
     return WarrantyStatus.active;
   }
 }

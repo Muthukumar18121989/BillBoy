@@ -35,7 +35,8 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Either<Failure, UserEntity>> signIn({required String email, required String password}) async {
+  Future<Either<Failure, UserEntity>> signIn(
+      {required String email, required String password}) async {
     try {
       final user = await _remote.signIn(email: email, password: password);
       return Right(user);
@@ -156,7 +157,8 @@ class AuthRepositoryImpl implements AuthRepository {
     String? photoUrl,
   }) async {
     try {
-      final user = await _remote.updateProfile(fullName: fullName, phone: phone, photoUrl: photoUrl);
+      final user = await _remote.updateProfile(
+          fullName: fullName, phone: phone, photoUrl: photoUrl);
       return Right(user);
     } catch (e) {
       return Left(ServerFailure(e.toString()));

@@ -50,9 +50,9 @@ void main() {
     registerFallbackValue(_Ref());
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-          const MethodChannel('plugins.flutter.io/google_sign_in'),
-          (_) async => null,
-        );
+      const MethodChannel('plugins.flutter.io/google_sign_in'),
+      (_) async => null,
+    );
   });
 
   setUp(() {

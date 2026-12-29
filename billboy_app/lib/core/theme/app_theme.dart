@@ -77,7 +77,7 @@ class AppTheme {
         elevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-              fontSize: 20,
+          fontSize: 20,
           fontWeight: FontWeight.w600,
           color: AppColors.textPrimaryLight,
         ),
@@ -100,7 +100,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           textStyle: const TextStyle(
-                  fontSize: 15,
+            fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -114,7 +114,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           textStyle: const TextStyle(
-                  fontSize: 15,
+            fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -138,9 +138,10 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.error),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         labelStyle: const TextStyle(
-              color: AppColors.textSecondaryLight,
+          color: AppColors.textSecondaryLight,
         ),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
@@ -153,7 +154,7 @@ class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.primary.withOpacity(0.1),
         labelStyle: const TextStyle(
-              fontSize: 12,
+          fontSize: 12,
           color: AppColors.primary,
         ),
         shape: RoundedRectangleBorder(
@@ -164,7 +165,8 @@ class AppTheme {
         color: AppColors.dividerLight,
         thickness: 1,
       ),
-      textTheme: _buildTextTheme(AppColors.textPrimaryLight, AppColors.textSecondaryLight),
+      textTheme: _buildTextTheme(
+          AppColors.textPrimaryLight, AppColors.textSecondaryLight),
     );
   }
 
@@ -189,7 +191,7 @@ class AppTheme {
         elevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-              fontSize: 20,
+          fontSize: 20,
           fontWeight: FontWeight.w600,
           color: AppColors.textPrimaryDark,
         ),
@@ -212,7 +214,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           textStyle: const TextStyle(
-                  fontSize: 15,
+            fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -232,9 +234,10 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.primary, width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         labelStyle: const TextStyle(
-              color: AppColors.textSecondaryDark,
+          color: AppColors.textSecondaryDark,
         ),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
@@ -247,27 +250,43 @@ class AppTheme {
         color: AppColors.dividerDark,
         thickness: 1,
       ),
-      textTheme: _buildTextTheme(AppColors.textPrimaryDark, AppColors.textSecondaryDark),
+      textTheme: _buildTextTheme(
+          AppColors.textPrimaryDark, AppColors.textSecondaryDark),
     );
   }
 
   static TextTheme _buildTextTheme(Color primary, Color secondary) {
     return TextTheme(
-      displayLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.w700, color: primary),
-      displayMedium: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: primary),
-      displaySmall: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: primary),
-      headlineLarge: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: primary),
-      headlineMedium: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: primary),
-      headlineSmall: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: primary),
-      titleLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: primary),
-      titleMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: primary),
-      titleSmall: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: secondary),
-      bodyLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: primary),
-      bodyMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: primary),
-      bodySmall: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: secondary),
-      labelLarge: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: primary),
-      labelMedium: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: secondary),
-      labelSmall: TextStyle(fontSize: 10, fontWeight: FontWeight.w400, color: secondary),
+      displayLarge:
+          TextStyle(fontSize: 32, fontWeight: FontWeight.w700, color: primary),
+      displayMedium:
+          TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: primary),
+      displaySmall:
+          TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: primary),
+      headlineLarge:
+          TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: primary),
+      headlineMedium:
+          TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: primary),
+      headlineSmall:
+          TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: primary),
+      titleLarge:
+          TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: primary),
+      titleMedium:
+          TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: primary),
+      titleSmall: TextStyle(
+          fontSize: 12, fontWeight: FontWeight.w500, color: secondary),
+      bodyLarge:
+          TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: primary),
+      bodyMedium:
+          TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: primary),
+      bodySmall: TextStyle(
+          fontSize: 12, fontWeight: FontWeight.w400, color: secondary),
+      labelLarge:
+          TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: primary),
+      labelMedium: TextStyle(
+          fontSize: 12, fontWeight: FontWeight.w500, color: secondary),
+      labelSmall: TextStyle(
+          fontSize: 10, fontWeight: FontWeight.w400, color: secondary),
     );
   }
 }

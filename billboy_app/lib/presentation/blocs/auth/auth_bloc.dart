@@ -21,7 +21,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   bool get hasPasswordLogin => _authRepository.hasPasswordLogin;
 
-  Future<void> _onCheckStatus(AuthCheckStatusEvent event, Emitter<AuthState> emit) async {
+  Future<void> _onCheckStatus(
+      AuthCheckStatusEvent event, Emitter<AuthState> emit) async {
     emit(AuthLoadingState());
     final result = await _authRepository.getCurrentUser();
     result.fold(
@@ -58,7 +59,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
   }
 
-  Future<void> _onGoogleSignIn(AuthGoogleSignInEvent event, Emitter<AuthState> emit) async {
+  Future<void> _onGoogleSignIn(
+      AuthGoogleSignInEvent event, Emitter<AuthState> emit) async {
     emit(AuthLoadingState());
     final result = await _authRepository.signInWithGoogle();
     result.fold(
@@ -67,7 +69,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
   }
 
-  Future<void> _onAppleSignIn(AuthAppleSignInEvent event, Emitter<AuthState> emit) async {
+  Future<void> _onAppleSignIn(
+      AuthAppleSignInEvent event, Emitter<AuthState> emit) async {
     emit(AuthLoadingState());
     final result = await _authRepository.signInWithApple();
     result.fold(
@@ -76,7 +79,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
   }
 
-  Future<void> _onSignOut(AuthSignOutEvent event, Emitter<AuthState> emit) async {
+  Future<void> _onSignOut(
+      AuthSignOutEvent event, Emitter<AuthState> emit) async {
     emit(AuthLoadingState());
     final result = await _authRepository.signOut();
     result.fold(
@@ -85,10 +89,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
   }
 
-  Future<void> _onDeleteAccount(AuthDeleteAccountEvent event, Emitter<AuthState> emit) async {
+  Future<void> _onDeleteAccount(
+      AuthDeleteAccountEvent event, Emitter<AuthState> emit) async {
     final previous = state;
     emit(AuthLoadingState());
-    final result = await _authRepository.deleteAccount(password: event.password);
+    final result =
+        await _authRepository.deleteAccount(password: event.password);
     result.fold(
       (failure) {
         emit(AuthErrorState(failure.message));
@@ -110,7 +116,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
   }
 
-  Future<void> _onForgotPassword(AuthForgotPasswordEvent event, Emitter<AuthState> emit) async {
+  Future<void> _onForgotPassword(
+      AuthForgotPasswordEvent event, Emitter<AuthState> emit) async {
     emit(AuthLoadingState());
     final result = await _authRepository.sendPasswordResetEmail(event.email);
     result.fold(
@@ -119,7 +126,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
   }
 
-  Future<void> _onVerifyOtp(AuthVerifyOtpEvent event, Emitter<AuthState> emit) async {
+  Future<void> _onVerifyOtp(
+      AuthVerifyOtpEvent event, Emitter<AuthState> emit) async {
     emit(AuthLoadingState());
     final result = await _authRepository.verifyOtp(event.phone, event.otp);
     result.fold(

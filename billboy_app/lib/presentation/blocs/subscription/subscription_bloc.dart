@@ -18,7 +18,8 @@ class SubscriptionBloc extends Bloc<SubscriptionEvent, SubscriptionState> {
     on<SubscriptionUpdatedEvent>(_onUpdated);
   }
 
-  Future<void> _onLoad(SubscriptionLoadEvent event, Emitter<SubscriptionState> emit) async {
+  Future<void> _onLoad(
+      SubscriptionLoadEvent event, Emitter<SubscriptionState> emit) async {
     emit(SubscriptionLoadingState());
     final result = await _repository.getSubscription(event.userId);
     result.fold(
@@ -30,14 +31,16 @@ class SubscriptionBloc extends Bloc<SubscriptionEvent, SubscriptionState> {
     );
   }
 
-  Future<void> _onWatch(SubscriptionWatchEvent event, Emitter<SubscriptionState> emit) async {
+  Future<void> _onWatch(
+      SubscriptionWatchEvent event, Emitter<SubscriptionState> emit) async {
     await _subscription?.cancel();
     _subscription = _repository.watchSubscription(event.userId).listen(
-      (sub) => add(SubscriptionUpdatedEvent(sub)),
-    );
+          (sub) => add(SubscriptionUpdatedEvent(sub)),
+        );
   }
 
-  Future<void> _onUpdated(SubscriptionUpdatedEvent event, Emitter<SubscriptionState> emit) async {
+  Future<void> _onUpdated(
+      SubscriptionUpdatedEvent event, Emitter<SubscriptionState> emit) async {
     final sub = event.subscription as SubscriptionEntity;
     _entitlementService.updateCache(sub);
     emit(SubscriptionLoadedState(sub));

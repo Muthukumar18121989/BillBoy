@@ -112,7 +112,8 @@ class AppRouter {
           builder: (context, state) {
             final bill = state.extra as BillEntity?;
             if (bill != null) return BillDetailPage(bill: bill);
-            return const Scaffold(body: Center(child: CircularProgressIndicator()));
+            return const Scaffold(
+                body: Center(child: CircularProgressIndicator()));
           },
         ),
 

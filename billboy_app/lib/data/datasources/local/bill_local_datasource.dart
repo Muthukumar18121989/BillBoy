@@ -23,7 +23,9 @@ class BillLocalDataSourceImpl implements BillLocalDataSource {
       final jsonStr = _prefs.getString(AppConstants.billsBox);
       if (jsonStr == null) return [];
       final list = json.decode(jsonStr) as List;
-      return list.map((item) => _mapToEntity(item as Map<String, dynamic>)).toList();
+      return list
+          .map((item) => _mapToEntity(item as Map<String, dynamic>))
+          .toList();
     } catch (_) {
       return [];
     }
@@ -86,8 +88,12 @@ class BillLocalDataSourceImpl implements BillLocalDataSource {
           ? DateTime.parse(map['warrantyEndDate'] as String)
           : null,
       purchaseAmount: (map['purchaseAmount'] as num).toDouble(),
-      taxAmount: map['taxAmount'] != null ? (map['taxAmount'] as num).toDouble() : null,
-      currentValue: map['currentValue'] != null ? (map['currentValue'] as num).toDouble() : null,
+      taxAmount: map['taxAmount'] != null
+          ? (map['taxAmount'] as num).toDouble()
+          : null,
+      currentValue: map['currentValue'] != null
+          ? (map['currentValue'] as num).toDouble()
+          : null,
       serialNumber: map['serialNumber'] as String?,
       imeiNumber: map['imeiNumber'] as String?,
       modelNumber: map['modelNumber'] as String?,

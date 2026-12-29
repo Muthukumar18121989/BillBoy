@@ -28,9 +28,12 @@ void main() async {
     options: const FirebaseOptions(
       apiKey: String.fromEnvironment('FIREBASE_API_KEY'),
       appId: String.fromEnvironment('FIREBASE_APP_ID'),
-      messagingSenderId: String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID', defaultValue: '851190240105'),
-      projectId: String.fromEnvironment('FIREBASE_PROJECT_ID', defaultValue: 'billboy-1ff2c'),
-      storageBucket: String.fromEnvironment('FIREBASE_STORAGE_BUCKET', defaultValue: 'billboy-1ff2c.firebasestorage.app'),
+      messagingSenderId: String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID',
+          defaultValue: '851190240105'),
+      projectId: String.fromEnvironment('FIREBASE_PROJECT_ID',
+          defaultValue: 'billboy-1ff2c'),
+      storageBucket: String.fromEnvironment('FIREBASE_STORAGE_BUCKET',
+          defaultValue: 'billboy-1ff2c.firebasestorage.app'),
     ),
   );
   // Crashlytics — catch Flutter framework errors
@@ -41,7 +44,8 @@ void main() async {
     return true;
   };
   // Disable Crashlytics in debug mode so errors surface in console
-  await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(!kDebugMode);
+  await FirebaseCrashlytics.instance
+      .setCrashlyticsCollectionEnabled(!kDebugMode);
 
   // Analytics
   await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(!kDebugMode);

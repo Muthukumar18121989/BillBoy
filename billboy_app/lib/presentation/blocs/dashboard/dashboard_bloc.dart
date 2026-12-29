@@ -66,12 +66,14 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     on<DashboardRefreshEvent>(_onRefresh);
   }
 
-  Future<void> _onLoad(DashboardLoadEvent event, Emitter<DashboardState> emit) async {
+  Future<void> _onLoad(
+      DashboardLoadEvent event, Emitter<DashboardState> emit) async {
     emit(DashboardLoadingState());
     await _loadStats(emit);
   }
 
-  Future<void> _onRefresh(DashboardRefreshEvent event, Emitter<DashboardState> emit) async {
+  Future<void> _onRefresh(
+      DashboardRefreshEvent event, Emitter<DashboardState> emit) async {
     await _loadStats(emit);
   }
 
@@ -85,9 +87,12 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         activeWarranties: stats['activeWarranties'] as int? ?? 0,
         expiredWarranties: stats['expiredWarranties'] as int? ?? 0,
         upcomingExpiries: stats['upcomingExpiries'] as int? ?? 0,
-        categoryBreakdown: Map<String, double>.from(stats['categoryBreakdown'] ?? {}),
-        monthlySpending: Map<String, double>.from(stats['monthlySpending'] ?? {}),
-        expiringWarranties: List<Map<String, dynamic>>.from(stats['expiringWarranties'] ?? []),
+        categoryBreakdown:
+            Map<String, double>.from(stats['categoryBreakdown'] ?? {}),
+        monthlySpending:
+            Map<String, double>.from(stats['monthlySpending'] ?? {}),
+        expiringWarranties:
+            List<Map<String, dynamic>>.from(stats['expiringWarranties'] ?? []),
       )),
     );
   }

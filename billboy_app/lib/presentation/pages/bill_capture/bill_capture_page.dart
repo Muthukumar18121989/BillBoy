@@ -169,7 +169,8 @@ class _BillCapturePageState extends State<BillCapturePage> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.auto_awesome_rounded, color: AppColors.primary, size: 24),
+                  const Icon(Icons.auto_awesome_rounded,
+                      color: AppColors.primary, size: 24),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -177,9 +178,10 @@ class _BillCapturePageState extends State<BillCapturePage> {
                       children: [
                         Text(
                           'AI-Powered Extraction',
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                color: AppColors.primary,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    color: AppColors.primary,
+                                  ),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -276,10 +278,14 @@ class _OcrProcessingWidget extends StatelessWidget {
               color: AppColors.primary.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.auto_awesome_rounded, color: AppColors.primary, size: 40),
-          ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1500.ms, color: AppColors.primaryLight),
+            child: const Icon(Icons.auto_awesome_rounded,
+                color: AppColors.primary, size: 40),
+          )
+              .animate(onPlay: (c) => c.repeat())
+              .shimmer(duration: 1500.ms, color: AppColors.primaryLight),
           const SizedBox(height: 24),
-          Text('Processing your bill...', style: Theme.of(context).textTheme.headlineSmall),
+          Text('Processing your bill...',
+              style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 8),
           Text(
             'AI is extracting bill details',

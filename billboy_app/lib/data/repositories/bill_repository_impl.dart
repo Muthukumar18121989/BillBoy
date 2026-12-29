@@ -25,7 +25,8 @@ class BillRepositoryImpl implements BillRepository {
     BillFilter? filter,
   }) async {
     try {
-      final bills = await _remote.getBills(page: page, pageSize: pageSize, filter: filter);
+      final bills = await _remote.getBills(
+          page: page, pageSize: pageSize, filter: filter);
       if (page == 1) await _local.cacheBills(bills);
       return Right(bills);
     } on ServerException catch (e) {
@@ -96,7 +97,8 @@ class BillRepositoryImpl implements BillRepository {
   }
 
   @override
-  Future<Either<Failure, OcrExtractedData>> extractBillFromImage(String imagePath) async {
+  Future<Either<Failure, OcrExtractedData>> extractBillFromImage(
+      String imagePath) async {
     try {
       final data = await _ocrService.extractFromImage(imagePath);
       return Right(data);
@@ -108,7 +110,8 @@ class BillRepositoryImpl implements BillRepository {
   }
 
   @override
-  Future<Either<Failure, OcrExtractedData>> extractBillFromPdf(String pdfPath) async {
+  Future<Either<Failure, OcrExtractedData>> extractBillFromPdf(
+      String pdfPath) async {
     try {
       // For PDF, we'd extract text using a PDF parser
       // then run OCR on extracted text
@@ -120,7 +123,8 @@ class BillRepositoryImpl implements BillRepository {
   }
 
   @override
-  Future<Either<Failure, String>> uploadAttachment(String filePath, String billId) async {
+  Future<Either<Failure, String>> uploadAttachment(
+      String filePath, String billId) async {
     try {
       final url = await _remote.uploadAttachment(filePath, billId);
       return Right(url);
@@ -152,7 +156,8 @@ class BillRepositoryImpl implements BillRepository {
   }
 
   @override
-  Future<Either<Failure, List<BillEntity>>> getExpiringWarranties(int days) async {
+  Future<Either<Failure, List<BillEntity>>> getExpiringWarranties(
+      int days) async {
     try {
       final bills = await _remote.getExpiringWarranties(days);
       return Right(bills);
@@ -162,24 +167,38 @@ class BillRepositoryImpl implements BillRepository {
   }
 
   @override
-  Future<Either<Failure, void>> exportToCsv(List<BillEntity> bills, String filePath) async {
+  Future<Either<Failure, void>> exportToCsv(
+      List<BillEntity> bills, String filePath) async {
     try {
       final rows = <List<dynamic>>[
-        ['Product Name', 'Category', 'Purchase Date', 'Bill Number', 'Warranty (months)',
-         'Warranty End', 'Amount', 'Current Value', 'Serial Number', 'Store', 'Status'],
+        [
+          'Product Name',
+          'Category',
+          'Purchase Date',
+          'Bill Number',
+          'Warranty (months)',
+          'Warranty End',
+          'Amount',
+          'Current Value',
+          'Serial Number',
+          'Store',
+          'Status'
+        ],
         ...bills.map((b) => [
-          b.productName,
-          b.category,
-          AppDateUtils.format(b.purchaseDate),
-          b.billNumber ?? '',
-          b.warrantyMonths ?? '',
-          b.warrantyEndDate != null ? AppDateUtils.format(b.warrantyEndDate!) : '',
-          b.purchaseAmount,
-          b.currentValue ?? '',
-          b.serialNumber ?? '',
-          b.storeName ?? '',
-          b.warrantyStatus.name,
-        ]),
+              b.productName,
+              b.category,
+              AppDateUtils.format(b.purchaseDate),
+              b.billNumber ?? '',
+              b.warrantyMonths ?? '',
+              b.warrantyEndDate != null
+                  ? AppDateUtils.format(b.warrantyEndDate!)
+                  : '',
+              b.purchaseAmount,
+              b.currentValue ?? '',
+              b.serialNumber ?? '',
+              b.storeName ?? '',
+              b.warrantyStatus.name,
+            ]),
       ];
 
       final csv = const ListToCsvConverter().convert(rows);
@@ -191,7 +210,8 @@ class BillRepositoryImpl implements BillRepository {
   }
 
   @override
-  Future<Either<Failure, void>> exportToPdf(List<BillEntity> bills, String filePath) async {
+  Future<Either<Failure, void>> exportToPdf(
+      List<BillEntity> bills, String filePath) async {
     return Left(StorageFailure('PDF export not available'));
   }
 }

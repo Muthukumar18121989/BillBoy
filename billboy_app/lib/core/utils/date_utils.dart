@@ -17,7 +17,8 @@ class AppDateUtils {
     }
   }
 
-  static DateTime calculateWarrantyEnd(DateTime purchaseDate, int warrantyMonths) {
+  static DateTime calculateWarrantyEnd(
+      DateTime purchaseDate, int warrantyMonths) {
     return DateTime(
       purchaseDate.year,
       purchaseDate.month + warrantyMonths,

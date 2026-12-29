@@ -46,10 +46,13 @@ class _TrialBanner extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: isUrgent ? AppColors.warning.withOpacity(0.15) : AppColors.primary.withOpacity(0.1),
+        color: isUrgent
+            ? AppColors.warning.withOpacity(0.15)
+            : AppColors.primary.withOpacity(0.1),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isUrgent ? AppColors.warning : AppColors.primary.withOpacity(0.3),
+          color:
+              isUrgent ? AppColors.warning : AppColors.primary.withOpacity(0.3),
         ),
       ),
       child: Row(
@@ -96,14 +99,18 @@ class _FreeUpgradeBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppColors.primary.withOpacity(0.08), AppColors.accent.withOpacity(0.08)],
+          colors: [
+            AppColors.primary.withOpacity(0.08),
+            AppColors.accent.withOpacity(0.08)
+          ],
         ),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.primary.withOpacity(0.2)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.workspace_premium_outlined, color: AppColors.primary, size: 18),
+          const Icon(Icons.workspace_premium_outlined,
+              color: AppColors.primary, size: 18),
           const SizedBox(width: 10),
           const Expanded(
             child: Text(

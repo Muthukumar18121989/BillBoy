@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
@@ -27,7 +27,8 @@ class SettingsPage extends StatelessWidget {
           }
         },
         builder: (context, authState) {
-          final user = authState is AuthAuthenticatedState ? authState.user : null;
+          final user =
+              authState is AuthAuthenticatedState ? authState.user : null;
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
@@ -46,7 +47,9 @@ class SettingsPage extends StatelessWidget {
                       CircleAvatar(
                         radius: 28,
                         backgroundColor: Colors.white.withOpacity(0.2),
-                        backgroundImage: user.photoUrl != null ? NetworkImage(user.photoUrl!) : null,
+                        backgroundImage: user.photoUrl != null
+                            ? NetworkImage(user.photoUrl!)
+                            : null,
                         child: user.photoUrl == null
                             ? Text(
                                 user.fullName.isEmpty
@@ -68,7 +71,7 @@ class SettingsPage extends StatelessWidget {
                             Text(
                               user.fullName,
                               style: const TextStyle(
-                                                                fontSize: 18,
+                                fontSize: 18,
                                 fontWeight: FontWeight.w600,
                                 color: Colors.white,
                               ),
@@ -76,7 +79,7 @@ class SettingsPage extends StatelessWidget {
                             Text(
                               user.email,
                               style: TextStyle(
-                                                                fontSize: 13,
+                                fontSize: 13,
                                 color: Colors.white.withOpacity(0.8),
                               ),
                             ),
@@ -84,7 +87,8 @@ class SettingsPage extends StatelessWidget {
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.edit_outlined, color: Colors.white),
+                        icon: const Icon(Icons.edit_outlined,
+                            color: Colors.white),
                         onPressed: () {},
                       ),
                     ],
@@ -160,14 +164,16 @@ class SettingsPage extends StatelessWidget {
                     icon: Icons.email_outlined,
                     label: 'Connect Gmail',
                     subtitle: 'Auto-detect email bills',
-                    trailing: const Icon(Icons.add_circle_outline, color: AppColors.primary),
+                    trailing: const Icon(Icons.add_circle_outline,
+                        color: AppColors.primary),
                     onTap: () {},
                   ),
                   _SettingsItem(
                     icon: Icons.sms_outlined,
                     label: 'SMS Detection',
                     subtitle: 'Detect purchase confirmations',
-                    trailing: const Icon(Icons.add_circle_outline, color: AppColors.primary),
+                    trailing: const Icon(Icons.add_circle_outline,
+                        color: AppColors.primary),
                     onTap: () {},
                   ),
                 ],
@@ -308,7 +314,8 @@ class SettingsPage extends StatelessWidget {
           children: [
             _ThemeOption(icon: Icons.wb_sunny_outlined, label: 'Light Mode'),
             _ThemeOption(icon: Icons.nightlight_outlined, label: 'Dark Mode'),
-            _ThemeOption(icon: Icons.settings_outlined, label: 'System Default'),
+            _ThemeOption(
+                icon: Icons.settings_outlined, label: 'System Default'),
           ],
         ),
       ),
@@ -322,7 +329,8 @@ class SettingsPage extends StatelessWidget {
         title: const Text('Sign Out'),
         content: const Text('Are you sure you want to sign out?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () {
@@ -430,10 +438,14 @@ class _SettingsItem extends StatelessWidget {
       ),
       title: Text(
         label,
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(color: labelColor),
+        style:
+            Theme.of(context).textTheme.titleSmall?.copyWith(color: labelColor),
       ),
-      subtitle: subtitle != null ? Text(subtitle!, style: Theme.of(context).textTheme.bodySmall) : null,
-      trailing: trailing ?? const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+      subtitle: subtitle != null
+          ? Text(subtitle!, style: Theme.of(context).textTheme.bodySmall)
+          : null,
+      trailing:
+          trailing ?? const Icon(Icons.arrow_forward_ios_rounded, size: 14),
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
     );
@@ -466,9 +478,9 @@ class _SettingsSwitchItem extends StatelessWidget {
         child: Icon(icon, color: AppColors.primary, size: 18),
       ),
       title: Text(label, style: Theme.of(context).textTheme.titleSmall),
-      trailing: Switch(value: value, onChanged: onChanged, activeColor: AppColors.primary),
+      trailing: Switch(
+          value: value, onChanged: onChanged, activeColor: AppColors.primary),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
     );
   }
 }
-

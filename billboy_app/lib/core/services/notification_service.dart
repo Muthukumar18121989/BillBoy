@@ -59,7 +59,8 @@ class NotificationService {
     }
   }
 
-  Future<void> showInstant({required String title, required String body}) async {
+  Future<void> showInstant(
+      {required String title, required String body}) async {
     await _plugin.show(
       DateTime.now().millisecondsSinceEpoch ~/ 1000,
       title,

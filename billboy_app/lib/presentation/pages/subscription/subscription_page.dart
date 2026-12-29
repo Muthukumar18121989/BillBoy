@@ -91,7 +91,8 @@ class SubscriptionPage extends StatelessWidget {
             ),
             borderRadius: BorderRadius.circular(20),
           ),
-          child: const Icon(Icons.workspace_premium_rounded, color: Colors.white, size: 40),
+          child: const Icon(Icons.workspace_premium_rounded,
+              color: Colors.white, size: 40),
         ),
         const SizedBox(height: 20),
         Text(
@@ -154,8 +155,12 @@ class SubscriptionPage extends StatelessWidget {
       future: sl<PurchaseService>().loadProducts(),
       builder: (context, snapshot) {
         final products = snapshot.data ?? [];
-        final monthly = products.where((p) => p.id == AppConfig.subscriptionMonthlyId).firstOrNull;
-        final annual = products.where((p) => p.id == AppConfig.subscriptionAnnualId).firstOrNull;
+        final monthly = products
+            .where((p) => p.id == AppConfig.subscriptionMonthlyId)
+            .firstOrNull;
+        final annual = products
+            .where((p) => p.id == AppConfig.subscriptionAnnualId)
+            .firstOrNull;
 
         return Column(
           children: [
@@ -244,21 +249,26 @@ class _PlanCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: Theme.of(context).textTheme.titleMedium),
+                      Text(title,
+                          style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 4),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
                             price,
-                            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineSmall
+                                ?.copyWith(
                                   fontWeight: FontWeight.w800,
                                   color: AppColors.primary,
                                 ),
                           ),
                           Padding(
                             padding: const EdgeInsets.only(bottom: 3),
-                            child: Text(period, style: Theme.of(context).textTheme.bodySmall),
+                            child: Text(period,
+                                style: Theme.of(context).textTheme.bodySmall),
                           ),
                         ],
                       ),
@@ -273,7 +283,8 @@ class _PlanCard extends StatelessWidget {
                         },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: isPopular ? AppColors.primary : null,
-                    foregroundColor: isPopular ? Colors.white : AppColors.primary,
+                    foregroundColor:
+                        isPopular ? Colors.white : AppColors.primary,
                   ),
                   child: const Text('Subscribe'),
                 ),
@@ -285,10 +296,12 @@ class _PlanCard extends StatelessWidget {
               top: 0,
               right: 16,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: AppColors.primary,
-                  borderRadius: const BorderRadius.vertical(bottom: Radius.circular(8)),
+                  borderRadius:
+                      const BorderRadius.vertical(bottom: Radius.circular(8)),
                 ),
                 child: Text(
                   savings ?? 'Best Value',

@@ -27,8 +27,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   void _send() {
     if (_formKey.currentState?.validate() != true) return;
     context.read<AuthBloc>().add(
-      AuthForgotPasswordEvent(_emailController.text.trim()),
-    );
+          AuthForgotPasswordEvent(_emailController.text.trim()),
+        );
   }
 
   @override

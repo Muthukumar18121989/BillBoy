@@ -11,7 +11,11 @@ class OcrService {
   }
 
   OcrExtractedData _parseText(String rawText) {
-    final lines = rawText.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
+    final lines = rawText
+        .split('\n')
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList();
     final lower = rawText.toLowerCase();
 
     return OcrExtractedData(
@@ -39,7 +43,8 @@ class OcrService {
 
   String? _extractBillNumber(String text) {
     final patterns = [
-      RegExp(r'(?:invoice|bill|receipt|inv)\s*[#:no.]*\s*([A-Z0-9/-]+)', caseSensitive: false),
+      RegExp(r'(?:invoice|bill|receipt|inv)\s*[#:no.]*\s*([A-Z0-9/-]+)',
+          caseSensitive: false),
       RegExp(r'(?:order|ref)\s*[#:no.]*\s*([A-Z0-9/-]+)', caseSensitive: false),
     ];
     for (final p in patterns) {
@@ -71,7 +76,9 @@ class OcrService {
 
   double? _extractAmount(String text) {
     final patterns = [
-      RegExp(r'(?:total|amount|grand total|payable)[:\s]*[₹Rs.]*\s*([\d,]+\.?\d*)', caseSensitive: false),
+      RegExp(
+          r'(?:total|amount|grand total|payable)[:\s]*[₹Rs.]*\s*([\d,]+\.?\d*)',
+          caseSensitive: false),
       RegExp(r'[₹Rs.]\s*([\d,]+\.?\d{2})'),
     ];
     for (final p in patterns) {
@@ -82,13 +89,17 @@ class OcrService {
   }
 
   double? _extractTaxAmount(String text) {
-    final p = RegExp(r'(?:gst|tax|cgst|sgst|igst)[:\s]*[₹Rs.]*\s*([\d,]+\.?\d*)', caseSensitive: false);
+    final p = RegExp(
+        r'(?:gst|tax|cgst|sgst|igst)[:\s]*[₹Rs.]*\s*([\d,]+\.?\d*)',
+        caseSensitive: false);
     final m = p.firstMatch(text);
     return m != null ? double.tryParse(m.group(1)!.replaceAll(',', '')) : null;
   }
 
   String? _extractGst(String text) {
-    return RegExp(r'[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}').firstMatch(text)?.group(0);
+    return RegExp(r'[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}')
+        .firstMatch(text)
+        ?.group(0);
   }
 
   String? _extractStoreName(List<String> lines) {
@@ -97,7 +108,10 @@ class OcrService {
   }
 
   String? _extractSerial(String text) {
-    return RegExp(r'(?:serial|s/n|s\.n\.)[:\s]*([A-Z0-9]{8,})', caseSensitive: false).firstMatch(text)?.group(1);
+    return RegExp(r'(?:serial|s/n|s\.n\.)[:\s]*([A-Z0-9]{8,})',
+            caseSensitive: false)
+        .firstMatch(text)
+        ?.group(1);
   }
 
   String? _extractImei(String text) {
@@ -105,9 +119,11 @@ class OcrService {
   }
 
   int? _extractWarranty(String lowerText) {
-    final yearMatch = RegExp(r'(\d+)\s*year\s*warrant', caseSensitive: false).firstMatch(lowerText);
+    final yearMatch = RegExp(r'(\d+)\s*year\s*warrant', caseSensitive: false)
+        .firstMatch(lowerText);
     if (yearMatch != null) return (int.tryParse(yearMatch.group(1)!) ?? 0) * 12;
-    final monthMatch = RegExp(r'(\d+)\s*month\s*warrant', caseSensitive: false).firstMatch(lowerText);
+    final monthMatch = RegExp(r'(\d+)\s*month\s*warrant', caseSensitive: false)
+        .firstMatch(lowerText);
     if (monthMatch != null) return int.tryParse(monthMatch.group(1)!);
     return null;
   }
@@ -116,9 +132,11 @@ class OcrService {
     int score = 0;
     if (text.contains(RegExp(r'[₹Rs.]'))) score += 20;
     if (text.contains(RegExp(r'\d{1,2}[/-]\d{1,2}[/-]\d{4}'))) score += 20;
-    if (text.toLowerCase().contains('invoice') || text.toLowerCase().contains('bill')) score += 20;
+    if (text.toLowerCase().contains('invoice') ||
+        text.toLowerCase().contains('bill')) score += 20;
     if (text.contains(RegExp(r'[0-9]{2}[A-Z]{5}[0-9]{4}'))) score += 20;
-    if (text.toLowerCase().contains('total') || text.toLowerCase().contains('amount')) score += 20;
+    if (text.toLowerCase().contains('total') ||
+        text.toLowerCase().contains('amount')) score += 20;
     return score.toDouble();
   }
 

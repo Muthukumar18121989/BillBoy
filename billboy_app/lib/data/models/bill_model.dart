@@ -44,8 +44,12 @@ class BillModel extends BillEntity {
           ? (data['warrantyEndDate'] as Timestamp).toDate()
           : null,
       purchaseAmount: (data['purchaseAmount'] as num).toDouble(),
-      taxAmount: data['taxAmount'] != null ? (data['taxAmount'] as num).toDouble() : null,
-      currentValue: data['currentValue'] != null ? (data['currentValue'] as num).toDouble() : null,
+      taxAmount: data['taxAmount'] != null
+          ? (data['taxAmount'] as num).toDouble()
+          : null,
+      currentValue: data['currentValue'] != null
+          ? (data['currentValue'] as num).toDouble()
+          : null,
       serialNumber: data['serialNumber'] as String?,
       imeiNumber: data['imeiNumber'] as String?,
       modelNumber: data['modelNumber'] as String?,
@@ -74,7 +78,8 @@ class BillModel extends BillEntity {
       'purchaseDate': Timestamp.fromDate(purchaseDate),
       'billNumber': billNumber,
       'warrantyMonths': warrantyMonths,
-      'warrantyEndDate': warrantyEndDate != null ? Timestamp.fromDate(warrantyEndDate!) : null,
+      'warrantyEndDate':
+          warrantyEndDate != null ? Timestamp.fromDate(warrantyEndDate!) : null,
       'purchaseAmount': purchaseAmount,
       'taxAmount': taxAmount,
       'currentValue': currentValue,

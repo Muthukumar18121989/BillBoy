@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 
 class WarrantyAlertCard extends StatelessWidget {
@@ -61,7 +61,10 @@ class WarrantyAlertCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     'Warranty expires in $daysLeft days',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: _color),
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(color: _color),
                   ),
                 ],
               ),
@@ -75,7 +78,7 @@ class WarrantyAlertCard extends StatelessWidget {
               child: Text(
                 _urgency,
                 style: TextStyle(
-                                    fontSize: 11,
+                  fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: _color,
                 ),
@@ -87,4 +90,3 @@ class WarrantyAlertCard extends StatelessWidget {
     );
   }
 }
-

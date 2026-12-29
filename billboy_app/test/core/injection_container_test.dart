@@ -20,20 +20,21 @@ class _FakeFirebaseCore implements TestFirebaseCoreHostApi {
   Future<CoreInitializeResponse> initializeApp(
     String appName,
     CoreFirebaseOptions initializeAppRequest,
-  ) async => CoreInitializeResponse(
-    name: appName,
-    options: _options,
-    pluginConstants: {},
-  );
+  ) async =>
+      CoreInitializeResponse(
+        name: appName,
+        options: _options,
+        pluginConstants: {},
+      );
 
   @override
   Future<List<CoreInitializeResponse>> initializeCore() async => [
-    CoreInitializeResponse(
-      name: defaultFirebaseAppName,
-      options: _options,
-      pluginConstants: {},
-    ),
-  ];
+        CoreInitializeResponse(
+          name: defaultFirebaseAppName,
+          options: _options,
+          pluginConstants: {},
+        ),
+      ];
 
   @override
   Future<CoreFirebaseOptions> optionsFromResource() async => _options;

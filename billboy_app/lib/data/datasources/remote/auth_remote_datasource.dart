@@ -7,11 +7,16 @@ import '../../../core/errors/exceptions.dart';
 import '../../../domain/entities/user_entity.dart';
 
 abstract class AuthRemoteDataSource {
-  Future<UserEntity> signUp({required String fullName, required String email, required String password, String? phone});
+  Future<UserEntity> signUp(
+      {required String fullName,
+      required String email,
+      required String password,
+      String? phone});
   Future<UserEntity> signIn({required String email, required String password});
   Future<UserEntity> signInWithGoogle();
   Future<UserEntity> signInWithApple();
   Future<void> signOut();
+
   /// Whether the signed-in user has an email/password login.
   bool get hasPasswordLogin;
 
@@ -21,7 +26,8 @@ abstract class AuthRemoteDataSource {
   Future<void> sendPasswordResetEmail(String email);
   Future<void> verifyOtp(String phone, String otp);
   Future<UserEntity?> getCurrentUser();
-  Future<UserEntity> updateProfile({String? fullName, String? phone, String? photoUrl});
+  Future<UserEntity> updateProfile(
+      {String? fullName, String? phone, String? photoUrl});
   Stream<UserEntity?> get authStateStream;
 }
 
@@ -67,7 +73,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<UserEntity> signIn({required String email, required String password}) async {
+  Future<UserEntity> signIn(
+      {required String email, required String password}) async {
     try {
       final credential = await _auth.signInWithEmailAndPassword(
         email: email,
@@ -223,7 +230,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<UserEntity> updateProfile({String? fullName, String? phone, String? photoUrl}) async {
+  Future<UserEntity> updateProfile(
+      {String? fullName, String? phone, String? photoUrl}) async {
     final user = _auth.currentUser;
     if (user == null) throw AuthException('Not authenticated');
 
@@ -280,17 +288,28 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   String _mapFirebaseError(String code) {
     switch (code) {
-      case 'user-not-found': return 'No user found with this email';
-      case 'wrong-password': return 'Incorrect password';
-      case 'invalid-credential': return 'Incorrect email or password';
-      case 'user-mismatch': return 'Please choose the account you are signed in with';
-      case 'network-request-failed': return 'No internet connection. Please try again';
-      case 'email-already-in-use': return 'Email is already registered';
-      case 'weak-password': return 'Password is too weak';
-      case 'invalid-email': return 'Invalid email address';
-      case 'user-disabled': return 'This account has been disabled';
-      case 'too-many-requests': return 'Too many attempts. Please try again later';
-      default: return 'Authentication failed. Please try again';
+      case 'user-not-found':
+        return 'No user found with this email';
+      case 'wrong-password':
+        return 'Incorrect password';
+      case 'invalid-credential':
+        return 'Incorrect email or password';
+      case 'user-mismatch':
+        return 'Please choose the account you are signed in with';
+      case 'network-request-failed':
+        return 'No internet connection. Please try again';
+      case 'email-already-in-use':
+        return 'Email is already registered';
+      case 'weak-password':
+        return 'Password is too weak';
+      case 'invalid-email':
+        return 'Invalid email address';
+      case 'user-disabled':
+        return 'This account has been disabled';
+      case 'too-many-requests':
+        return 'Too many attempts. Please try again later';
+      default:
+        return 'Authentication failed. Please try again';
     }
   }
 }

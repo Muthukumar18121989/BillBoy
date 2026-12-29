@@ -10,7 +10,8 @@ import '../../../domain/repositories/bill_repository.dart';
 import '../../models/bill_model.dart';
 
 abstract class BillRemoteDataSource {
-  Future<List<BillEntity>> getBills({int page, int pageSize, BillFilter? filter});
+  Future<List<BillEntity>> getBills(
+      {int page, int pageSize, BillFilter? filter});
   Future<BillEntity> getBillById(String id);
   Future<BillEntity> createBill(BillEntity bill);
   Future<BillEntity> updateBill(BillEntity bill);
@@ -45,26 +46,29 @@ class BillRemoteDataSourceImpl implements BillRemoteDataSource {
         query = query.where('category', isEqualTo: filter!.category);
       }
       if (filter?.warrantyStatus != null) {
-        query = query.where('warrantyStatus', isEqualTo: filter!.warrantyStatus);
+        query =
+            query.where('warrantyStatus', isEqualTo: filter!.warrantyStatus);
       }
       if (filter?.startDate != null) {
-        query = query.where('purchaseDate', isGreaterThanOrEqualTo: Timestamp.fromDate(filter!.startDate!));
+        query = query.where('purchaseDate',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(filter!.startDate!));
       }
       if (filter?.endDate != null) {
-        query = query.where('purchaseDate', isLessThanOrEqualTo: Timestamp.fromDate(filter!.endDate!));
+        query = query.where('purchaseDate',
+            isLessThanOrEqualTo: Timestamp.fromDate(filter!.endDate!));
       }
 
       final sortField = filter?.sortBy ?? 'purchaseDate';
-      query = query.orderBy(sortField, descending: !(filter?.sortAscending ?? false));
+      query = query.orderBy(sortField,
+          descending: !(filter?.sortAscending ?? false));
 
       // Firestore doesn't support offset — use limit-based pagination
-      final snapshot = await query
-          .limit(pageSize * page)
-          .get();
+      final snapshot = await query.limit(pageSize * page).get();
       final allDocs = snapshot.docs;
       final startIndex = (page - 1) * pageSize;
       final pageDocs = startIndex < allDocs.length
-          ? allDocs.sublist(startIndex, (startIndex + pageSize).clamp(0, allDocs.length))
+          ? allDocs.sublist(
+              startIndex, (startIndex + pageSize).clamp(0, allDocs.length))
           : <QueryDocumentSnapshot>[];
 
       return pageDocs.map((doc) => BillModel.fromFirestore(doc)).toList();
@@ -127,7 +131,8 @@ class BillRemoteDataSourceImpl implements BillRemoteDataSource {
           .limit(50)
           .get();
 
-      final results = snapshot.docs.map((doc) => BillModel.fromFirestore(doc)).toList();
+      final results =
+          snapshot.docs.map((doc) => BillModel.fromFirestore(doc)).toList();
 
       // Also search by serial, store, bill number
       if (results.length < 10) {
@@ -178,7 +183,8 @@ class BillRemoteDataSourceImpl implements BillRemoteDataSource {
   Future<Map<String, dynamic>> getDashboardStats() async {
     try {
       final snapshot = await _bills.where('userId', isEqualTo: _userId).get();
-      final bills = snapshot.docs.map((d) => BillModel.fromFirestore(d)).toList();
+      final bills =
+          snapshot.docs.map((d) => BillModel.fromFirestore(d)).toList();
 
       final now = DateTime.now();
       double totalSpend = 0;
@@ -193,10 +199,13 @@ class BillRemoteDataSourceImpl implements BillRemoteDataSource {
         totalSpend += bill.purchaseAmount;
 
         final cat = bill.category;
-        categoryBreakdown[cat] = (categoryBreakdown[cat] ?? 0) + bill.purchaseAmount;
+        categoryBreakdown[cat] =
+            (categoryBreakdown[cat] ?? 0) + bill.purchaseAmount;
 
-        final monthKey = '${bill.purchaseDate.year}-${bill.purchaseDate.month.toString().padLeft(2, '0')}';
-        monthlySpending[monthKey] = (monthlySpending[monthKey] ?? 0) + bill.purchaseAmount;
+        final monthKey =
+            '${bill.purchaseDate.year}-${bill.purchaseDate.month.toString().padLeft(2, '0')}';
+        monthlySpending[monthKey] =
+            (monthlySpending[monthKey] ?? 0) + bill.purchaseAmount;
 
         if (bill.warrantyEndDate != null) {
           if (now.isAfter(bill.warrantyEndDate!)) {
@@ -217,7 +226,8 @@ class BillRemoteDataSourceImpl implements BillRemoteDataSource {
         }
       }
 
-      expiringWarranties.sort((a, b) => (a['daysLeft'] as int).compareTo(b['daysLeft'] as int));
+      expiringWarranties.sort(
+          (a, b) => (a['daysLeft'] as int).compareTo(b['daysLeft'] as int));
 
       return {
         'totalProducts': bills.length,

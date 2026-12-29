@@ -11,7 +11,9 @@ import 'package:billboy/presentation/blocs/subscription/subscription_bloc.dart';
 import 'package:billboy/presentation/blocs/subscription/subscription_event.dart';
 import 'package:billboy/presentation/blocs/subscription/subscription_state.dart';
 
-class MockSubscriptionRepository extends Mock implements SubscriptionRepository {}
+class MockSubscriptionRepository extends Mock
+    implements SubscriptionRepository {}
+
 class MockEntitlementService extends Mock implements EntitlementService {}
 
 SubscriptionEntity _makeSub({
@@ -46,7 +48,8 @@ void main() {
     repo = MockSubscriptionRepository();
     entitlement = MockEntitlementService();
     when(() => entitlement.updateCache(any())).thenReturn(null);
-    when(() => repo.watchSubscription(any())).thenAnswer((_) => const Stream.empty());
+    when(() => repo.watchSubscription(any()))
+        .thenAnswer((_) => const Stream.empty());
   });
 
   group('SubscriptionBloc', () {
@@ -81,8 +84,8 @@ void main() {
     blocTest<SubscriptionBloc, SubscriptionState>(
       'loaded subscription has correct plan on Pro',
       build: () {
-        when(() => repo.getSubscription('user-1'))
-            .thenAnswer((_) async => Right(_makeSub(plan: SubscriptionPlan.pro)));
+        when(() => repo.getSubscription('user-1')).thenAnswer(
+            (_) async => Right(_makeSub(plan: SubscriptionPlan.pro)));
         return SubscriptionBloc(repo, entitlement);
       },
       act: (bloc) => bloc.add(const SubscriptionLoadEvent('user-1')),

@@ -22,11 +22,8 @@ class SubscriptionRemoteDataSourceImpl implements SubscriptionRemoteDataSource {
 
   @override
   Stream<SubscriptionModel> watchSubscription(String userId) {
-    return _firestore
-        .collection('subscriptions')
-        .doc(userId)
-        .snapshots()
-        .map((doc) => doc.exists
+    return _firestore.collection('subscriptions').doc(userId).snapshots().map(
+        (doc) => doc.exists
             ? SubscriptionModel.fromFirestore(doc)
             : SubscriptionModel.defaultFree(userId));
   }

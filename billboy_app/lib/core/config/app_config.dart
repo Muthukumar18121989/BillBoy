@@ -6,7 +6,8 @@ class AppConfig {
   static String get adMobBannerUnitId {
     if (Environment.isProduction) {
       // Replace with real Ad Unit ID from AdMob console before release
-      return const String.fromEnvironment('ADMOB_BANNER_ID', defaultValue: 'ca-app-pub-PLACEHOLDER/PLACEHOLDER');
+      return const String.fromEnvironment('ADMOB_BANNER_ID',
+          defaultValue: 'ca-app-pub-PLACEHOLDER/PLACEHOLDER');
     }
     // Google's official test banner ID
     return 'ca-app-pub-3940256099942544/6300978111';
@@ -14,7 +15,8 @@ class AppConfig {
 
   static String get adMobInterstitialUnitId {
     if (Environment.isProduction) {
-      return const String.fromEnvironment('ADMOB_INTERSTITIAL_ID', defaultValue: 'ca-app-pub-PLACEHOLDER/PLACEHOLDER');
+      return const String.fromEnvironment('ADMOB_INTERSTITIAL_ID',
+          defaultValue: 'ca-app-pub-PLACEHOLDER/PLACEHOLDER');
     }
     // Google's official test interstitial ID
     return 'ca-app-pub-3940256099942544/1033173712';

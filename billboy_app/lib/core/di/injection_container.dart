@@ -73,7 +73,8 @@ Future<void> init() async {
   );
 
   sl.registerLazySingleton<BillRemoteDataSource>(
-    () => BillRemoteDataSourceImpl(sl<FirebaseFirestore>(), sl<FirebaseStorage>()),
+    () => BillRemoteDataSourceImpl(
+        sl<FirebaseFirestore>(), sl<FirebaseStorage>()),
   );
 
   sl.registerLazySingleton<BillLocalDataSource>(
@@ -115,10 +116,12 @@ Future<void> init() async {
 
   // BLoCs
   sl.registerFactory<AuthBloc>(() => AuthBloc(sl<AuthRepository>()));
-  sl.registerFactory<BillBloc>(() => BillBloc(sl<BillRepository>(), sl<EntitlementService>()));
+  sl.registerFactory<BillBloc>(
+      () => BillBloc(sl<BillRepository>(), sl<EntitlementService>()));
   sl.registerFactory<DashboardBloc>(() => DashboardBloc(sl<BillRepository>()));
   sl.registerFactory<WarrantyBloc>(() => WarrantyBloc(sl<BillRepository>()));
   sl.registerFactory<SubscriptionBloc>(
-    () => SubscriptionBloc(sl<SubscriptionRepository>(), sl<EntitlementService>()),
+    () => SubscriptionBloc(
+        sl<SubscriptionRepository>(), sl<EntitlementService>()),
   );
 }

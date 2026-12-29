@@ -10,7 +10,8 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
   SubscriptionRepositoryImpl(this._remote);
 
   @override
-  Future<Either<Failure, SubscriptionEntity>> getSubscription(String userId) async {
+  Future<Either<Failure, SubscriptionEntity>> getSubscription(
+      String userId) async {
     try {
       final result = await _remote.getSubscription(userId);
       return Right(result);

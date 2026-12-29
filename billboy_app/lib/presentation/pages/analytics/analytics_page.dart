@@ -1,4 +1,4 @@
-﻿import 'package:fl_chart/fl_chart.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -14,7 +14,8 @@ class AnalyticsPage extends StatefulWidget {
   State<AnalyticsPage> createState() => _AnalyticsPageState();
 }
 
-class _AnalyticsPageState extends State<AnalyticsPage> with SingleTickerProviderStateMixin {
+class _AnalyticsPageState extends State<AnalyticsPage>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -56,7 +57,9 @@ class _AnalyticsPageState extends State<AnalyticsPage> with SingleTickerProvider
             return TabBarView(
               controller: _tabController,
               children: [
-                _SpendingTab(monthlySpending: state.monthlySpending, totalSpend: state.totalSpend),
+                _SpendingTab(
+                    monthlySpending: state.monthlySpending,
+                    totalSpend: state.totalSpend),
                 _CategoriesTab(categoryBreakdown: state.categoryBreakdown),
                 _WarrantyTab(
                   active: state.activeWarranties,
@@ -114,7 +117,7 @@ class _SpendingTab extends StatelessWidget {
                   CurrencyUtils.format(totalSpend),
                   style: const TextStyle(
                     color: Colors.white,
-                                        fontSize: 32,
+                    fontSize: 32,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -123,7 +126,8 @@ class _SpendingTab extends StatelessWidget {
           ).animate().fadeIn().slideY(begin: 0.2),
 
           const SizedBox(height: 28),
-          Text('Monthly Spending', style: Theme.of(context).textTheme.titleMedium),
+          Text('Monthly Spending',
+              style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 16),
 
           SizedBox(
@@ -159,15 +163,18 @@ class _SpendingTab extends StatelessWidget {
                         if (idx >= 0 && idx < entries.length) {
                           return Padding(
                             padding: const EdgeInsets.only(top: 4),
-                            child: Text(entries[idx].key, style: const TextStyle(fontSize: 10)),
+                            child: Text(entries[idx].key,
+                                style: const TextStyle(fontSize: 10)),
                           );
                         }
                         return const SizedBox.shrink();
                       },
                     ),
                   ),
-                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
                 ),
                 barGroups: List.generate(entries.length, (i) {
                   return BarChartGroupData(
@@ -177,7 +184,8 @@ class _SpendingTab extends StatelessWidget {
                         toY: entries[i].value,
                         color: AppColors.primary,
                         width: 20,
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+                        borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(6)),
                       ),
                     ],
                   );
@@ -251,10 +259,13 @@ class _CategoriesTab extends StatelessWidget {
                   Container(
                     width: 12,
                     height: 12,
-                    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                    decoration:
+                        BoxDecoration(color: color, shape: BoxShape.circle),
                   ),
                   const SizedBox(width: 12),
-                  Expanded(child: Text(e.key, style: Theme.of(context).textTheme.bodyMedium)),
+                  Expanded(
+                      child: Text(e.key,
+                          style: Theme.of(context).textTheme.bodyMedium)),
                   Text(
                     '${pct.toStringAsFixed(1)}%',
                     style: Theme.of(context).textTheme.bodySmall,
@@ -262,7 +273,10 @@ class _CategoriesTab extends StatelessWidget {
                   const SizedBox(width: 12),
                   Text(
                     CurrencyUtils.formatCompact(e.value),
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(color: color),
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleSmall
+                        ?.copyWith(color: color),
                   ),
                 ],
               ),
@@ -279,7 +293,8 @@ class _WarrantyTab extends StatelessWidget {
   final int expired;
   final int upcoming;
 
-  const _WarrantyTab({required this.active, required this.expired, required this.upcoming});
+  const _WarrantyTab(
+      {required this.active, required this.expired, required this.upcoming});
 
   @override
   Widget build(BuildContext context) {
@@ -298,21 +313,30 @@ class _WarrantyTab extends StatelessWidget {
                     value: active.toDouble(),
                     title: active > 0 ? '$active' : '',
                     radius: 60,
-                    titleStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+                    titleStyle: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white),
                   ),
                   PieChartSectionData(
                     color: AppColors.warrantyExpiringSoon,
                     value: upcoming.toDouble(),
                     title: upcoming > 0 ? '$upcoming' : '',
                     radius: 60,
-                    titleStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+                    titleStyle: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white),
                   ),
                   PieChartSectionData(
                     color: AppColors.warrantyExpired,
                     value: expired.toDouble(),
                     title: expired > 0 ? '$expired' : '',
                     radius: 60,
-                    titleStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+                    titleStyle: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white),
                   ),
                 ],
                 sectionsSpace: 3,
@@ -322,11 +346,18 @@ class _WarrantyTab extends StatelessWidget {
           ).animate().fadeIn(),
 
           const SizedBox(height: 24),
-          _LegendRow(color: AppColors.warrantyActive, label: 'Active', count: active),
+          _LegendRow(
+              color: AppColors.warrantyActive, label: 'Active', count: active),
           const SizedBox(height: 12),
-          _LegendRow(color: AppColors.warrantyExpiringSoon, label: 'Expiring Soon (30 days)', count: upcoming),
+          _LegendRow(
+              color: AppColors.warrantyExpiringSoon,
+              label: 'Expiring Soon (30 days)',
+              count: upcoming),
           const SizedBox(height: 12),
-          _LegendRow(color: AppColors.warrantyExpired, label: 'Expired', count: expired),
+          _LegendRow(
+              color: AppColors.warrantyExpired,
+              label: 'Expired',
+              count: expired),
         ],
       ),
     );
@@ -338,7 +369,8 @@ class _LegendRow extends StatelessWidget {
   final String label;
   final int count;
 
-  const _LegendRow({required this.color, required this.label, required this.count});
+  const _LegendRow(
+      {required this.color, required this.label, required this.count});
 
   @override
   Widget build(BuildContext context) {
@@ -357,14 +389,16 @@ class _LegendRow extends StatelessWidget {
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: 12),
-          Expanded(child: Text(label, style: Theme.of(context).textTheme.bodyMedium)),
+          Expanded(
+              child:
+                  Text(label, style: Theme.of(context).textTheme.bodyMedium)),
           Text(
             '$count products',
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(color: color),
+            style:
+                Theme.of(context).textTheme.titleSmall?.copyWith(color: color),
           ),
         ],
       ),
     );
   }
 }
-

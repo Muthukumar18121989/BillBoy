@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
@@ -36,7 +36,8 @@ class BillDetailPage extends StatelessWidget {
           actions: [
             IconButton(
               icon: const Icon(Icons.share_outlined),
-              onPressed: () => Share.share('${bill.productName} - ${CurrencyUtils.format(bill.purchaseAmount)}'),
+              onPressed: () => Share.share(
+                  '${bill.productName} - ${CurrencyUtils.format(bill.purchaseAmount)}'),
             ),
             IconButton(
               icon: const Icon(Icons.edit_outlined),
@@ -47,7 +48,10 @@ class BillDetailPage extends StatelessWidget {
                 if (value == 'delete') _confirmDelete(context);
               },
               itemBuilder: (_) => const [
-                PopupMenuItem(value: 'delete', child: Text('Delete', style: TextStyle(color: AppColors.error))),
+                PopupMenuItem(
+                    value: 'delete',
+                    child: Text('Delete',
+                        style: TextStyle(color: AppColors.error))),
               ],
             ),
           ],
@@ -81,12 +85,16 @@ class BillDetailPage extends StatelessWidget {
   }
 
   Widget _buildProductHeader(BuildContext context) {
-    final categoryColor = AppColors.categoryColors[bill.category] ?? AppColors.primary;
+    final categoryColor =
+        AppColors.categoryColors[bill.category] ?? AppColors.primary;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [categoryColor.withOpacity(0.15), categoryColor.withOpacity(0.05)],
+          colors: [
+            categoryColor.withOpacity(0.15),
+            categoryColor.withOpacity(0.05)
+          ],
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: categoryColor.withOpacity(0.2)),
@@ -97,7 +105,8 @@ class BillDetailPage extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(bill.productName, style: Theme.of(context).textTheme.headlineSmall),
+                child: Text(bill.productName,
+                    style: Theme.of(context).textTheme.headlineSmall),
               ),
               _WarrantyBadge(status: bill.warrantyStatus),
             ],
@@ -105,8 +114,13 @@ class BillDetailPage extends StatelessWidget {
           const SizedBox(height: 8),
           if (bill.brandName != null || bill.modelNumber != null)
             Text(
-              [bill.brandName, bill.modelNumber].where((e) => e != null).join(' â€¢ '),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondaryLight),
+              [bill.brandName, bill.modelNumber]
+                  .where((e) => e != null)
+                  .join(' â€¢ '),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(color: AppColors.textSecondaryLight),
             ),
           const SizedBox(height: 16),
           Row(
@@ -136,14 +150,18 @@ class BillDetailPage extends StatelessWidget {
       icon: Icons.receipt_outlined,
       children: [
         _DetailRow('Purchase Date', AppDateUtils.format(bill.purchaseDate)),
-        if (bill.billNumber != null) _DetailRow('Bill Number', bill.billNumber!),
+        if (bill.billNumber != null)
+          _DetailRow('Bill Number', bill.billNumber!),
         if (bill.storeName != null) _DetailRow('Store', bill.storeName!),
-        if (bill.storeAddress != null) _DetailRow('Address', bill.storeAddress!),
+        if (bill.storeAddress != null)
+          _DetailRow('Address', bill.storeAddress!),
         if (bill.gstNumber != null) _DetailRow('GST Number', bill.gstNumber!),
         _DetailRow('Category', bill.category),
-        if (bill.serialNumber != null) _DetailRow('Serial Number', bill.serialNumber!),
+        if (bill.serialNumber != null)
+          _DetailRow('Serial Number', bill.serialNumber!),
         if (bill.imeiNumber != null) _DetailRow('IMEI', bill.imeiNumber!),
-        if (bill.taxAmount != null) _DetailRow('Tax Amount', CurrencyUtils.format(bill.taxAmount!)),
+        if (bill.taxAmount != null)
+          _DetailRow('Tax Amount', CurrencyUtils.format(bill.taxAmount!)),
       ],
     );
   }
@@ -190,9 +208,12 @@ class BillDetailPage extends StatelessWidget {
       icon: Icons.trending_down_rounded,
       children: [
         _DetailRow('Original Price', CurrencyUtils.format(bill.purchaseAmount)),
-        _DetailRow('Current Value', CurrencyUtils.format(bill.currentValue!), valueColor: AppColors.warning),
-        _DetailRow('Value Loss', CurrencyUtils.format(bill.valueLoss), valueColor: AppColors.error),
-        _DetailRow('Depreciation', '${bill.depreciationPercentage.toStringAsFixed(1)}%'),
+        _DetailRow('Current Value', CurrencyUtils.format(bill.currentValue!),
+            valueColor: AppColors.warning),
+        _DetailRow('Value Loss', CurrencyUtils.format(bill.valueLoss),
+            valueColor: AppColors.error),
+        _DetailRow('Depreciation',
+            '${bill.depreciationPercentage.toStringAsFixed(1)}%'),
       ],
     );
   }
@@ -216,7 +237,8 @@ class BillDetailPage extends StatelessWidget {
                   color: AppColors.primary.withOpacity(0.1),
                   border: Border.all(color: AppColors.borderLight),
                 ),
-                child: const Icon(Icons.image_rounded, color: AppColors.primary, size: 32),
+                child: const Icon(Icons.image_rounded,
+                    color: AppColors.primary, size: 32),
               ),
             );
           }).toList(),
@@ -254,9 +276,11 @@ class BillDetailPage extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Delete Bill'),
-        content: const Text('Are you sure you want to delete this bill? This action cannot be undone.'),
+        content: const Text(
+            'Are you sure you want to delete this bill? This action cannot be undone.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
             onPressed: () {
@@ -276,7 +300,8 @@ class _Section extends StatelessWidget {
   final IconData icon;
   final List<Widget> children;
 
-  const _Section({required this.title, required this.icon, required this.children});
+  const _Section(
+      {required this.title, required this.icon, required this.children});
 
   @override
   Widget build(BuildContext context) {
@@ -387,7 +412,7 @@ class _WarrantyBadge extends StatelessWidget {
       child: Text(
         _label,
         style: TextStyle(
-                    fontSize: 12,
+          fontSize: 12,
           fontWeight: FontWeight.w600,
           color: _color,
         ),
@@ -401,7 +426,8 @@ class _ValueChip extends StatelessWidget {
   final String value;
   final Color color;
 
-  const _ValueChip({required this.label, required this.value, required this.color});
+  const _ValueChip(
+      {required this.label, required this.value, required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -413,7 +439,7 @@ class _ValueChip extends StatelessWidget {
         Text(
           value,
           style: TextStyle(
-                        fontSize: 18,
+            fontSize: 18,
             fontWeight: FontWeight.w700,
             color: color,
           ),
@@ -422,4 +448,3 @@ class _ValueChip extends StatelessWidget {
     );
   }
 }
-

@@ -43,11 +43,13 @@ abstract class BillRepository {
 
   Future<Either<Failure, List<BillEntity>>> searchBills(String query);
 
-  Future<Either<Failure, OcrExtractedData>> extractBillFromImage(String imagePath);
+  Future<Either<Failure, OcrExtractedData>> extractBillFromImage(
+      String imagePath);
 
   Future<Either<Failure, OcrExtractedData>> extractBillFromPdf(String pdfPath);
 
-  Future<Either<Failure, String>> uploadAttachment(String filePath, String billId);
+  Future<Either<Failure, String>> uploadAttachment(
+      String filePath, String billId);
 
   Future<Either<Failure, void>> deleteAttachment(String attachmentUrl);
 
@@ -55,7 +57,9 @@ abstract class BillRepository {
 
   Future<Either<Failure, List<BillEntity>>> getExpiringWarranties(int days);
 
-  Future<Either<Failure, void>> exportToCsv(List<BillEntity> bills, String filePath);
+  Future<Either<Failure, void>> exportToCsv(
+      List<BillEntity> bills, String filePath);
 
-  Future<Either<Failure, void>> exportToPdf(List<BillEntity> bills, String filePath);
+  Future<Either<Failure, void>> exportToPdf(
+      List<BillEntity> bills, String filePath);
 }

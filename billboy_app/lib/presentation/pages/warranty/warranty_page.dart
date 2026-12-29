@@ -21,7 +21,9 @@ class _WarrantyPageState extends State<WarrantyPage> {
   @override
   void initState() {
     super.initState();
-    context.read<WarrantyBloc>().add(WarrantyLoadExpiringEvent(days: _selectedDays));
+    context
+        .read<WarrantyBloc>()
+        .add(WarrantyLoadExpiringEvent(days: _selectedDays));
   }
 
   @override
@@ -34,7 +36,9 @@ class _WarrantyPageState extends State<WarrantyPage> {
             icon: const Icon(Icons.filter_list_rounded),
             onSelected: (days) {
               setState(() => _selectedDays = days);
-              context.read<WarrantyBloc>().add(WarrantyLoadExpiringEvent(days: days));
+              context
+                  .read<WarrantyBloc>()
+                  .add(WarrantyLoadExpiringEvent(days: days));
             },
             itemBuilder: (_) => const [
               PopupMenuItem(value: 30, child: Text('Next 30 days')),
@@ -57,7 +61,8 @@ class _WarrantyPageState extends State<WarrantyPage> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.verified_rounded, size: 64, color: AppColors.warrantyActive),
+                    const Icon(Icons.verified_rounded,
+                        size: 64, color: AppColors.warrantyActive),
                     const SizedBox(height: 16),
                     Text(
                       'All warranties are healthy!',
@@ -82,34 +87,39 @@ class _WarrantyPageState extends State<WarrantyPage> {
                   decoration: BoxDecoration(
                     color: AppColors.warning.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.warning.withOpacity(0.3)),
+                    border:
+                        Border.all(color: AppColors.warning.withOpacity(0.3)),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.info_outline_rounded, color: AppColors.warning),
+                      const Icon(Icons.info_outline_rounded,
+                          color: AppColors.warning),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           '${state.expiringBills.length} warranty(ies) expiring within ${state.days} days',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: AppColors.warning,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: AppColors.warning,
+                                  ),
                         ),
                       ),
                     ],
                   ),
                 ).animate().fadeIn(),
-
                 const SizedBox(height: 20),
-
                 ...state.expiringBills.asMap().entries.map((entry) {
                   final bill = entry.value;
-                  final daysLeft = AppDateUtils.daysUntilExpiry(bill.warrantyEndDate!);
+                  final daysLeft =
+                      AppDateUtils.daysUntilExpiry(bill.warrantyEndDate!);
                   return WarrantyAlertCard(
                     productName: bill.productName,
                     daysLeft: daysLeft,
                     onTap: () => context.push('/bill/${bill.id}'),
-                  ).animate().fadeIn(delay: Duration(milliseconds: entry.key * 60)).slideX(begin: 0.1);
+                  )
+                      .animate()
+                      .fadeIn(delay: Duration(milliseconds: entry.key * 60))
+                      .slideX(begin: 0.1);
                 }),
               ],
             );

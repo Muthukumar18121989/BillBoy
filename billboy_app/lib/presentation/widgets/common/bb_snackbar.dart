@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 
 class BBSnackbar {
@@ -18,7 +18,8 @@ class BBSnackbar {
     _show(context, message, AppColors.warning, Icons.warning_rounded);
   }
 
-  static void _show(BuildContext context, String message, Color color, IconData icon) {
+  static void _show(
+      BuildContext context, String message, Color color, IconData icon) {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -30,7 +31,7 @@ class BBSnackbar {
               child: Text(
                 message,
                 style: const TextStyle(
-                                    fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w500,
                   color: Colors.white,
                 ),
               ),
@@ -46,4 +47,3 @@ class BBSnackbar {
     );
   }
 }
-

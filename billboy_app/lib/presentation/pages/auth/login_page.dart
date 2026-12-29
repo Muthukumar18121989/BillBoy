@@ -68,7 +68,8 @@ class _LoginPageState extends State<LoginPage> {
                         color: AppColors.primary,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(Icons.receipt_long_rounded, color: Colors.white, size: 24),
+                      child: const Icon(Icons.receipt_long_rounded,
+                          color: Colors.white, size: 24),
                     ),
                     const SizedBox(width: 12),
                     const Text(
@@ -111,7 +112,8 @@ class _LoginPageState extends State<LoginPage> {
                         keyboardType: TextInputType.emailAddress,
                         prefixIcon: Icons.email_outlined,
                         validator: (value) {
-                          if (value == null || value.isEmpty) return 'Email is required';
+                          if (value == null || value.isEmpty)
+                            return 'Email is required';
                           if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
                             return 'Enter a valid email';
                           }
@@ -129,14 +131,19 @@ class _LoginPageState extends State<LoginPage> {
                         prefixIcon: Icons.lock_outline,
                         suffixIcon: IconButton(
                           icon: Icon(
-                            _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                            _obscurePassword
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
                             color: AppColors.textSecondaryLight,
                           ),
-                          onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                          onPressed: () => setState(
+                              () => _obscurePassword = !_obscurePassword),
                         ),
                         validator: (value) {
-                          if (value == null || value.isEmpty) return 'Password is required';
-                          if (value.length < 6) return 'Password must be at least 6 characters';
+                          if (value == null || value.isEmpty)
+                            return 'Password is required';
+                          if (value.length < 6)
+                            return 'Password must be at least 6 characters';
                           return null;
                         },
                       ).animate().fadeIn(delay: 250.ms).slideY(begin: 0.2),
@@ -146,7 +153,8 @@ class _LoginPageState extends State<LoginPage> {
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
-                          onPressed: () => context.push('/auth/forgot-password'),
+                          onPressed: () =>
+                              context.push('/auth/forgot-password'),
                           child: const Text(
                             'Forgot Password?',
                             style: TextStyle(
@@ -195,7 +203,9 @@ class _LoginPageState extends State<LoginPage> {
                             child: _SocialButton(
                               label: 'Google',
                               icon: Icons.g_mobiledata_rounded,
-                              onPressed: () => context.read<AuthBloc>().add(AuthGoogleSignInEvent()),
+                              onPressed: () => context
+                                  .read<AuthBloc>()
+                                  .add(AuthGoogleSignInEvent()),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -203,7 +213,9 @@ class _LoginPageState extends State<LoginPage> {
                             child: _SocialButton(
                               label: 'Apple',
                               icon: Icons.apple_rounded,
-                              onPressed: () => context.read<AuthBloc>().add(AuthAppleSignInEvent()),
+                              onPressed: () => context
+                                  .read<AuthBloc>()
+                                  .add(AuthAppleSignInEvent()),
                             ),
                           ),
                         ],

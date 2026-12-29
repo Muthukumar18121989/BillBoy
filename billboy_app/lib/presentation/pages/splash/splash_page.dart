@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
@@ -27,7 +27,11 @@ class _SplashPageState extends State<SplashPage> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.primary, AppColors.primaryDark, Color(0xFF1A0A4F)],
+            colors: [
+              AppColors.primary,
+              AppColors.primaryDark,
+              Color(0xFF1A0A4F)
+            ],
           ),
         ),
         child: SafeArea(
@@ -43,17 +47,18 @@ class _SplashPageState extends State<SplashPage> {
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: Colors.white.withOpacity(0.3), width: 2),
+                    border: Border.all(
+                        color: Colors.white.withOpacity(0.3), width: 2),
                   ),
                   child: const Icon(
                     Icons.receipt_long_rounded,
                     size: 52,
                     color: Colors.white,
                   ),
-                )
-                    .animate()
-                    .fadeIn(duration: 600.ms)
-                    .scale(begin: const Offset(0.5, 0.5), duration: 600.ms, curve: Curves.elasticOut),
+                ).animate().fadeIn(duration: 600.ms).scale(
+                    begin: const Offset(0.5, 0.5),
+                    duration: 600.ms,
+                    curve: Curves.elasticOut),
 
                 const SizedBox(height: 24),
 
@@ -61,12 +66,15 @@ class _SplashPageState extends State<SplashPage> {
                 const Text(
                   'BillBoy',
                   style: TextStyle(
-                                        fontSize: 42,
+                    fontSize: 42,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
                     letterSpacing: -1,
                   ),
-                ).animate().fadeIn(delay: 300.ms, duration: 500.ms).slideY(begin: 0.3),
+                )
+                    .animate()
+                    .fadeIn(delay: 300.ms, duration: 500.ms)
+                    .slideY(begin: 0.3),
 
                 const SizedBox(height: 8),
 
@@ -74,7 +82,7 @@ class _SplashPageState extends State<SplashPage> {
                 Text(
                   'Never lose a bill. Never miss a warranty.',
                   style: TextStyle(
-                                        fontSize: 14,
+                    fontSize: 14,
                     fontWeight: FontWeight.w400,
                     color: Colors.white.withOpacity(0.8),
                     letterSpacing: 0.3,
@@ -90,7 +98,8 @@ class _SplashPageState extends State<SplashPage> {
                     borderRadius: BorderRadius.circular(4),
                     child: LinearProgressIndicator(
                       backgroundColor: Colors.white.withOpacity(0.2),
-                      valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                      valueColor:
+                          const AlwaysStoppedAnimation<Color>(Colors.white),
                       minHeight: 3,
                     ),
                   ),
@@ -102,7 +111,7 @@ class _SplashPageState extends State<SplashPage> {
                 Text(
                   'v1.0.0',
                   style: TextStyle(
-                                        fontSize: 12,
+                    fontSize: 12,
                     color: Colors.white.withOpacity(0.5),
                   ),
                 ).animate().fadeIn(delay: 1000.ms),
@@ -116,4 +125,3 @@ class _SplashPageState extends State<SplashPage> {
     );
   }
 }
-

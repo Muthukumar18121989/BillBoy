@@ -44,9 +44,12 @@ class SubscriptionModel extends SubscriptionEntity {
   Map<String, dynamic> toFirestore() => {
         'plan': plan.name,
         'status': status.name,
-        'trialStart': trialStart != null ? Timestamp.fromDate(trialStart!) : null,
+        'trialStart':
+            trialStart != null ? Timestamp.fromDate(trialStart!) : null,
         'trialEnd': trialEnd != null ? Timestamp.fromDate(trialEnd!) : null,
-        'currentPeriodEnd': currentPeriodEnd != null ? Timestamp.fromDate(currentPeriodEnd!) : null,
+        'currentPeriodEnd': currentPeriodEnd != null
+            ? Timestamp.fromDate(currentPeriodEnd!)
+            : null,
         'googlePlayToken': googlePlayToken,
         'updatedAt': FieldValue.serverTimestamp(),
       };
