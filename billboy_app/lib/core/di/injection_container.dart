@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dio/dio.dart';
@@ -16,6 +19,7 @@ import '../../presentation/blocs/auth/auth_bloc.dart';
 import '../../presentation/blocs/bill/bill_bloc.dart';
 import '../../presentation/blocs/dashboard/dashboard_bloc.dart';
 import '../../presentation/blocs/warranty/warranty_bloc.dart';
+import '../config/app_config.dart';
 import '../network/dio_client.dart';
 import '../services/admob_service.dart';
 import '../services/analytics_service.dart';
@@ -29,6 +33,16 @@ import '../../domain/repositories/subscription_repository.dart';
 import '../../presentation/blocs/subscription/subscription_bloc.dart';
 
 final sl = GetIt.instance;
+
+/// Billing and ads are optional: a missing Play Store or a failed ad SDK must
+/// never stop the app from opening.
+void _startInBackground(String name, Future<void> Function() start) {
+  unawaited(
+    Future.sync(start).catchError(
+      (Object e) => debugPrint('$name failed to start: $e'),
+    ),
+  );
+}
 
 Future<void> init() async {
   // External
@@ -49,11 +63,9 @@ Future<void> init() async {
   sl.registerSingleton<PurchaseService>(PurchaseService());
 
   await sl<NotificationService>().initialize();
-  await sl<PurchaseService>().initialize();
-
-  // AdMobService depends on EntitlementService — register after it
-  sl.registerSingleton<AdMobService>(AdMobService(sl<EntitlementService>()));
-  await sl<AdMobService>().initialize();
+  if (AppConfig.purchasesEnabled) {
+    _startInBackground('PurchaseService', sl<PurchaseService>().initialize);
+  }
 
   // Data Sources
   sl.registerLazySingleton<AuthRemoteDataSource>(
@@ -70,7 +82,10 @@ Future<void> init() async {
 
   // Repositories
   sl.registerLazySingleton<AuthRepository>(
-    () => AuthRepositoryImpl(sl<AuthRemoteDataSource>()),
+    () => AuthRepositoryImpl(
+      sl<AuthRemoteDataSource>(),
+      sl<BillLocalDataSource>(),
+    ),
   );
 
   sl.registerLazySingleton<BillRepository>(
@@ -93,6 +108,10 @@ Future<void> init() async {
   sl.registerSingleton<EntitlementService>(
     EntitlementService(sl<SubscriptionRepository>()),
   );
+
+  // Must come after EntitlementService: it is resolved here, not lazily.
+  sl.registerSingleton<AdMobService>(AdMobService(sl<EntitlementService>()));
+  _startInBackground('AdMobService', sl<AdMobService>().initialize);
 
   // BLoCs
   sl.registerFactory<AuthBloc>(() => AuthBloc(sl<AuthRepository>()));

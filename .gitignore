@@ -1,0 +1,19 @@
+# Signing keys and secrets - never commit
+*.jks
+*.keystore
+*.p12
+key.properties
+.dart-defines
+.env
+.env.local
+*service-account*.json
+*serviceAccount*.json
+
+# Firebase CLI
+.firebase/
+firebase-debug.log
+firestore-debug.log
+
+# OS / editor
+.DS_Store
+Thumbs.db

@@ -21,7 +21,10 @@ abstract class AuthRepository {
   Future<Either<Failure, void>> signOut();
 
   /// GDPR compliance: delete Firebase Auth account + all Firestore user data.
-  Future<Either<Failure, void>> deleteAccount();
+
+  /// Whether the signed-in user must type a password to confirm deletion.
+  bool get hasPasswordLogin;
+  Future<Either<Failure, void>> deleteAccount({String? password});
 
   Future<Either<Failure, void>> sendEmailVerification();
   Future<Either<Failure, void>> sendPasswordResetEmail(String email);

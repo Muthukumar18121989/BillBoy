@@ -3,13 +3,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../blocs/auth/auth_bloc.dart';
 import '../../blocs/auth/auth_event.dart';
 import '../../blocs/auth/auth_state.dart';
 import '../../blocs/bill/bill_bloc.dart';
 import '../../blocs/bill/bill_event.dart';
-import '../../blocs/bill/bill_state.dart';
+import '../../widgets/common/bb_snackbar.dart';
+import 'delete_account_dialog.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -18,7 +20,12 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
-      body: BlocBuilder<AuthBloc, AuthState>(
+      body: BlocConsumer<AuthBloc, AuthState>(
+        listener: (context, state) {
+          if (state is AuthErrorState) {
+            BBSnackbar.showError(context, state.message);
+          }
+        },
         builder: (context, authState) {
           final user = authState is AuthAuthenticatedState ? authState.user : null;
           return ListView(
@@ -42,7 +49,9 @@ class SettingsPage extends StatelessWidget {
                         backgroundImage: user.photoUrl != null ? NetworkImage(user.photoUrl!) : null,
                         child: user.photoUrl == null
                             ? Text(
-                                user.fullName[0].toUpperCase(),
+                                user.fullName.isEmpty
+                                    ? '?'
+                                    : user.fullName[0].toUpperCase(),
                                 style: const TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.w700,
@@ -185,19 +194,20 @@ class SettingsPage extends StatelessWidget {
 
               const SizedBox(height: 16),
 
-              _SettingsSection(
-                title: 'Subscription',
-                items: [
-                  _SettingsItem(
-                    icon: Icons.workspace_premium_outlined,
-                    label: 'Manage Subscription',
-                    subtitle: 'Upgrade, downgrade or cancel',
-                    onTap: () => context.push('/subscription'),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 16),
+              if (AppConfig.purchasesEnabled) ...[
+                _SettingsSection(
+                  title: 'Subscription',
+                  items: [
+                    _SettingsItem(
+                      icon: Icons.workspace_premium_outlined,
+                      label: 'Manage Subscription',
+                      subtitle: 'Upgrade, downgrade or cancel',
+                      onTap: () => context.push('/subscription'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+              ],
 
               _SettingsSection(
                 title: 'Data & Privacy',
@@ -226,17 +236,17 @@ class SettingsPage extends StatelessWidget {
                   _SettingsItem(
                     icon: Icons.help_outline_rounded,
                     label: 'Help & Support',
-                    onTap: () {},
+                    onTap: () => context.push('/legal/help'),
                   ),
                   _SettingsItem(
                     icon: Icons.privacy_tip_outlined,
                     label: 'Privacy Policy',
-                    onTap: () {},
+                    onTap: () => context.push('/legal/privacy'),
                   ),
                   _SettingsItem(
                     icon: Icons.description_outlined,
                     label: 'Terms of Service',
-                    onTap: () {},
+                    onTap: () => context.push('/legal/terms'),
                   ),
                   _SettingsItem(
                     icon: Icons.logout_rounded,
@@ -277,29 +287,13 @@ class SettingsPage extends StatelessWidget {
   }
 
   void _confirmDeleteAccount(BuildContext context) {
-    showDialog(
+    final authBloc = context.read<AuthBloc>();
+    showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete Account'),
-        content: const Text(
-          'This will permanently delete your account and ALL your bills. '
-          'This action cannot be undone.\n\n'
-          'You will be signed out and your data will be scheduled for deletion.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            onPressed: () {
-              Navigator.pop(ctx);
-              context.read<AuthBloc>().add(AuthDeleteAccountEvent());
-            },
-            child: const Text('Delete My Account'),
-          ),
-        ],
+      builder: (_) => DeleteAccountDialog(
+        askForPassword: authBloc.hasPasswordLogin,
+        onConfirm: (password) =>
+            authBloc.add(AuthDeleteAccountEvent(password: password)),
       ),
     );
   }

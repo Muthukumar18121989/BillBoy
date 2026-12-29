@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../blocs/bill/bill_bloc.dart';
 import '../blocs/bill/bill_event.dart';
+import '../blocs/bill/bill_state.dart';
+import '../widgets/common/bb_snackbar.dart';
 
 class MainShell extends StatefulWidget {
   final Widget child;
@@ -24,7 +27,16 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: widget.child,
+      body: BlocListener<BillBloc, BillState>(
+        listener: (context, state) {
+          if (state is BillExportSuccessState) {
+            Share.shareXFiles([XFile(state.filePath)]);
+          } else if (state is BillErrorState) {
+            BBSnackbar.showError(context, state.message);
+          }
+        },
+        child: widget.child,
+      ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           boxShadow: [

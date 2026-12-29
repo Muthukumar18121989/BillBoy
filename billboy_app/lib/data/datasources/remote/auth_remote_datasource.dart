@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -11,7 +12,11 @@ abstract class AuthRemoteDataSource {
   Future<UserEntity> signInWithGoogle();
   Future<UserEntity> signInWithApple();
   Future<void> signOut();
-  Future<void> deleteAccount();
+  /// Whether the signed-in user has an email/password login.
+  bool get hasPasswordLogin;
+
+  /// [password] is required when [hasPasswordLogin] is true.
+  Future<void> deleteAccount({String? password});
   Future<void> sendEmailVerification();
   Future<void> sendPasswordResetEmail(String email);
   Future<void> verifyOtp(String phone, String otp);
@@ -106,6 +111,14 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       return await _getUserFromFirestore(firebaseUser.uid);
     } on FirebaseAuthException catch (e) {
       throw AuthException(_mapFirebaseError(e.code));
+    } on PlatformException catch (e) {
+      // sign_in_failed (code 10) means this build's signing certificate SHA-1
+      // is not registered in the Firebase console.
+      throw AuthException(
+        e.code == GoogleSignIn.kNetworkError
+            ? 'No internet connection. Please try again'
+            : 'Google sign in is unavailable. Please use email and password',
+      );
     }
   }
 
@@ -122,25 +135,65 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<void> deleteAccount() async {
+  bool get hasPasswordLogin =>
+      _auth.currentUser?.providerData.any(
+        (p) => p.providerId == EmailAuthProvider.PROVIDER_ID,
+      ) ??
+      false;
+
+  @override
+  Future<void> deleteAccount({String? password}) async {
     final user = _auth.currentUser;
     if (user == null) throw AuthException('No authenticated user');
 
-    // Delete all bills belonging to this user
-    final billsQuery = await _firestore
-        .collection('bills')
-        .where('userId', isEqualTo: user.uid)
-        .get();
-    final batch = _firestore.batch();
-    for (final doc in billsQuery.docs) {
-      batch.delete(doc.reference);
-    }
-    // Delete user profile document
-    batch.delete(_firestore.collection('users').doc(user.uid));
-    await batch.commit();
+    try {
+      // Firebase refuses to delete an account without a recent login. Confirm
+      // identity before touching any data, so a refusal cannot leave the user
+      // with an account whose bills are already gone.
+      await _reauthenticate(user, password);
 
-    // Delete Firebase Auth account last
-    await user.delete();
+      final bills = await _firestore
+          .collection('bills')
+          .where('userId', isEqualTo: user.uid)
+          .get();
+      final refs = bills.docs.map((d) => d.reference).toList();
+
+      // A Firestore batch holds at most 500 writes.
+      const batchSize = 500;
+      for (var i = 0; i < refs.length; i += batchSize) {
+        final batch = _firestore.batch();
+        refs.skip(i).take(batchSize).forEach(batch.delete);
+        await batch.commit();
+      }
+
+      await _users.doc(user.uid).delete();
+      await user.delete();
+    } on FirebaseAuthException catch (e) {
+      throw AuthException(_mapFirebaseError(e.code));
+    }
+    await _googleSignIn.signOut();
+  }
+
+  Future<void> _reauthenticate(User user, String? password) async {
+    if (hasPasswordLogin) {
+      if (password == null || password.isEmpty) {
+        throw AuthException('Enter your password to delete your account');
+      }
+      await user.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: user.email!, password: password),
+      );
+      return;
+    }
+
+    final googleUser = await _googleSignIn.signIn();
+    if (googleUser == null) throw AuthException('Account deletion cancelled');
+    final googleAuth = await googleUser.authentication;
+    await user.reauthenticateWithCredential(
+      GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      ),
+    );
   }
 
   @override
@@ -229,6 +282,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     switch (code) {
       case 'user-not-found': return 'No user found with this email';
       case 'wrong-password': return 'Incorrect password';
+      case 'invalid-credential': return 'Incorrect email or password';
+      case 'user-mismatch': return 'Please choose the account you are signed in with';
+      case 'network-request-failed': return 'No internet connection. Please try again';
       case 'email-already-in-use': return 'Email is already registered';
       case 'weak-password': return 'Password is too weak';
       case 'invalid-email': return 'Invalid email address';

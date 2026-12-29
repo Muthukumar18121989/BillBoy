@@ -19,6 +19,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthVerifyOtpEvent>(_onVerifyOtp);
   }
 
+  bool get hasPasswordLogin => _authRepository.hasPasswordLogin;
+
   Future<void> _onCheckStatus(AuthCheckStatusEvent event, Emitter<AuthState> emit) async {
     emit(AuthLoadingState());
     final result = await _authRepository.getCurrentUser();
@@ -84,10 +86,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Future<void> _onDeleteAccount(AuthDeleteAccountEvent event, Emitter<AuthState> emit) async {
+    final previous = state;
     emit(AuthLoadingState());
-    final result = await _authRepository.deleteAccount();
+    final result = await _authRepository.deleteAccount(password: event.password);
     result.fold(
-      (failure) => emit(AuthErrorState(failure.message)),
+      (failure) {
+        emit(AuthErrorState(failure.message));
+        // The user is still signed in, so put the session back.
+        emit(previous);
+      },
       (_) => emit(AuthUnauthenticatedState()),
     );
   }

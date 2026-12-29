@@ -42,7 +42,11 @@ class AuthAppleSignInEvent extends AuthEvent {}
 class AuthSignOutEvent extends AuthEvent {}
 
 /// GDPR/privacy compliance: deletes Firebase Auth account + all user Firestore data.
-class AuthDeleteAccountEvent extends AuthEvent {}
+class AuthDeleteAccountEvent extends AuthEvent {
+  /// Needed only for accounts with an email/password login.
+  final String? password;
+  const AuthDeleteAccountEvent({this.password});
+}
 
 class AuthSendEmailVerificationEvent extends AuthEvent {}
 

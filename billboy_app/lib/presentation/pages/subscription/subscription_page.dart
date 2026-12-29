@@ -15,7 +15,9 @@ class SubscriptionPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Upgrade to Pro'),
+        title: const Text(
+          AppConfig.purchasesEnabled ? 'Upgrade to Pro' : 'BillBoy Pro',
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
@@ -31,11 +33,18 @@ class SubscriptionPage extends StatelessWidget {
               const SizedBox(height: 32),
               _buildFeatureList(context),
               const SizedBox(height: 32),
-              _buildPlanCards(context),
-              const SizedBox(height: 16),
-              _buildRestoreButton(context),
-              const SizedBox(height: 24),
-              _buildLegal(context),
+              if (AppConfig.purchasesEnabled) ...[
+                _buildPlanCards(context),
+                const SizedBox(height: 16),
+                _buildRestoreButton(context),
+                const SizedBox(height: 24),
+                _buildLegal(context),
+              ] else
+                Text(
+                  'Pro is coming soon. You can\'t subscribe yet.',
+                  style: Theme.of(context).textTheme.titleMedium,
+                  textAlign: TextAlign.center,
+                ),
             ],
           ),
         ),
@@ -58,7 +67,8 @@ class SubscriptionPage extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'You\'ve reached the ${AppConfig.freeBillLimit}-bill limit on the Free plan. Upgrade to add unlimited bills.',
+              'You\'ve reached the ${AppConfig.freeBillLimit}-bill limit on the Free plan.'
+              '${AppConfig.purchasesEnabled ? ' Upgrade to add unlimited bills.' : ''}',
               style: const TextStyle(fontWeight: FontWeight.w500),
             ),
           ),

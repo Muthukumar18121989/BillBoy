@@ -5,6 +5,8 @@ import 'package:uuid/uuid.dart';
 import '../../../domain/entities/bill_entity.dart';
 import '../../../domain/repositories/bill_repository.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/errors/failures.dart';
+import '../../../core/utils/either.dart';
 import '../../../core/services/entitlement_service.dart';
 import '../../../core/utils/depreciation_calculator.dart';
 import 'bill_event.dart';
@@ -14,6 +16,7 @@ class BillBloc extends Bloc<BillEvent, BillState> {
   final BillRepository _repository;
   final EntitlementService _entitlementService;
   static const _uuid = Uuid();
+  static const _exportLimit = 10000; // Firestore's maximum query limit
 
   BillBloc(this._repository, this._entitlementService) : super(BillInitialState()) {
     on<BillLoadEvent>(_onLoad);
@@ -219,30 +222,36 @@ class BillBloc extends Bloc<BillEvent, BillState> {
     );
   }
 
-  Future<void> _onExportCsv(BillExportCsvEvent event, Emitter<BillState> emit) async {
-    final currentState = state;
-    if (currentState is! BillLoadedState) return;
+  Future<void> _onExportCsv(BillExportCsvEvent event, Emitter<BillState> emit) =>
+      _export('csv', _repository.exportToCsv, emit);
 
-    final dir = await getApplicationDocumentsDirectory();
-    final filePath = '${dir.path}/billboy_export_${DateTime.now().millisecondsSinceEpoch}.csv';
-    final result = await _repository.exportToCsv(currentState.bills, filePath);
-    result.fold(
-      (failure) => emit(BillErrorState(failure.message)),
-      (_) => emit(BillExportSuccessState(filePath)),
-    );
-  }
+  Future<void> _onExportPdf(BillExportPdfEvent event, Emitter<BillState> emit) =>
+      _export('pdf', _repository.exportToPdf, emit);
 
-  Future<void> _onExportPdf(BillExportPdfEvent event, Emitter<BillState> emit) async {
-    final currentState = state;
-    if (currentState is! BillLoadedState) return;
+  Future<void> _export(
+    String extension,
+    Future<Either<Failure, void>> Function(List<BillEntity>, String) write,
+    Emitter<BillState> emit,
+  ) async {
+    final previous = state;
 
-    final dir = await getApplicationDocumentsDirectory();
-    final filePath = '${dir.path}/billboy_export_${DateTime.now().millisecondsSinceEpoch}.pdf';
-    final result = await _repository.exportToPdf(currentState.bills, filePath);
-    result.fold(
-      (failure) => emit(BillErrorState(failure.message)),
-      (_) => emit(BillExportSuccessState(filePath)),
-    );
+    // Export every bill, not only the page currently on screen.
+    final all = await _repository.getBills(pageSize: _exportLimit);
+    if (all.isLeft) {
+      emit(BillErrorState(all.left.message));
+    } else {
+      final dir = await getTemporaryDirectory();
+      final filePath =
+          '${dir.path}/billboy_export_${DateTime.now().millisecondsSinceEpoch}.$extension';
+      final result = await write(all.right, filePath);
+      result.fold(
+        (failure) => emit(BillErrorState(failure.message)),
+        (_) => emit(BillExportSuccessState(filePath)),
+      );
+    }
+
+    // Put the bill list back on screen.
+    emit(previous);
   }
 
   WarrantyStatus _computeWarrantyStatus(DateTime? warrantyEnd) {

@@ -84,3 +84,4 @@ flutter:
     - assets/images/.gitkeep
     - assets/icons/.gitkeep
     - assets/animations/.gitkeep
+    - assets/legal/

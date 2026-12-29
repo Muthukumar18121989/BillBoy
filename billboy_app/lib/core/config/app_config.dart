@@ -31,5 +31,12 @@ class AppConfig {
   // Feature flags (local defaults — overridden by Firebase Remote Config)
   static bool get adsEnabled => !kDebugMode || Environment.isProduction;
   static bool get subscriptionEnabled => true;
+
+  /// Whether users can buy Pro. Keep this off until the server-side Play
+  /// purchase validation is live: without it a user pays and Pro never unlocks.
+  /// Turn on with --dart-define=PURCHASES_ENABLED=true.
+  static const bool purchasesEnabled = bool.fromEnvironment(
+    'PURCHASES_ENABLED',
+  );
   static bool get ocrEnabled => false; // Stubbed until ML Kit re-enabled
 }

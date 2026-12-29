@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../blocs/subscription/subscription_bloc.dart';
 import '../../blocs/subscription/subscription_state.dart';
@@ -10,6 +11,8 @@ class UpgradeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!AppConfig.purchasesEnabled) return const SizedBox.shrink();
+
     return BlocBuilder<SubscriptionBloc, SubscriptionState>(
       builder: (context, state) {
         if (state is! SubscriptionLoadedState) return const SizedBox.shrink();

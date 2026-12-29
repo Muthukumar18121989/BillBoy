@@ -20,7 +20,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.0'
+          flutter-version: '3.44.2'
           channel: stable
           cache: true
 
@@ -35,6 +35,56 @@ jobs:
 
       - name: Run tests
         run: flutter test --coverage
+
+  android-smoke-test:
+    name: Release app opens on Android
+    runs-on: ubuntu-latest
+    needs: analyze-and-test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.2'
+          channel: stable
+          cache: true
+
+      # Signed with the debug key and built with test ads: for this check only.
+      - name: Build release APK
+        working-directory: billboy_app
+        run: |
+          flutter pub get
+          flutter build apk --release --target-platform android-x64 \
+            --dart-define-from-file=.dart-defines.example
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Open the app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          script: ./scripts/android-smoke-test.sh billboy_app/build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Upload screenshot and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-smoke-test
+          path: smoke-*
+          if-no-files-found: ignore
 
   build-android:
     name: Build Android APK
@@ -57,7 +107,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.0'
+          flutter-version: '3.44.2'
           channel: stable
           cache: true
 
@@ -74,7 +124,7 @@ jobs:
           storePassword=${{ secrets.STORE_PASSWORD }}
           keyPassword=${{ secrets.KEY_PASSWORD }}
           keyAlias=${{ secrets.KEY_ALIAS }}
-          storeFile=billboy-release.jks
+          storeFile=../billboy-release.jks
           EOF
 
       - name: Build release AAB

@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -28,9 +29,15 @@ class _SignUpPageState extends State<SignUpPage> {
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   bool _acceptedTerms = false;
+  late final _termsTap = TapGestureRecognizer()
+    ..onTap = () => context.push('/legal/terms');
+  late final _privacyTap = TapGestureRecognizer()
+    ..onTap = () => context.push('/legal/privacy');
 
   @override
   void dispose() {
+    _termsTap.dispose();
+    _privacyTap.dispose();
     _nameController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
@@ -194,16 +201,18 @@ class _SignUpPageState extends State<SignUpPage> {
                             child: RichText(
                               text: TextSpan(
                                 style: Theme.of(context).textTheme.bodySmall,
-                                children: const [
-                                  TextSpan(text: 'I agree to the '),
+                                children: [
+                                  const TextSpan(text: 'I agree to the '),
                                   TextSpan(
                                     text: 'Terms of Service',
-                                    style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
+                                    recognizer: _termsTap,
+                                    style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
                                   ),
-                                  TextSpan(text: ' and '),
+                                  const TextSpan(text: ' and '),
                                   TextSpan(
                                     text: 'Privacy Policy',
-                                    style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
+                                    recognizer: _privacyTap,
+                                    style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
                                   ),
                                 ],
                               ),

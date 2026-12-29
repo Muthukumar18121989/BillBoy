@@ -3,12 +3,14 @@ import '../../core/errors/failures.dart';
 import '../../core/utils/either.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../datasources/local/bill_local_datasource.dart';
 import '../datasources/remote/auth_remote_datasource.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource _remote;
+  final BillLocalDataSource _billCache;
 
-  AuthRepositoryImpl(this._remote);
+  AuthRepositoryImpl(this._remote, this._billCache);
 
   @override
   Future<Either<Failure, UserEntity>> signUp({
@@ -72,6 +74,8 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Either<Failure, void>> signOut() async {
     try {
       await _remote.signOut();
+      // The next person to sign in must not see this user's cached bills.
+      await _billCache.clearCache();
       return const Right(null);
     } catch (e) {
       return Left(ServerFailure(e.toString()));
@@ -79,10 +83,16 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Either<Failure, void>> deleteAccount() async {
+  bool get hasPasswordLogin => _remote.hasPasswordLogin;
+
+  @override
+  Future<Either<Failure, void>> deleteAccount({String? password}) async {
     try {
-      await _remote.deleteAccount();
+      await _remote.deleteAccount(password: password);
+      await _billCache.clearCache();
       return const Right(null);
+    } on AuthException catch (e) {
+      return Left(AuthFailure(e.message));
     } catch (e) {
       return Left(ServerFailure('Account deletion failed: $e'));
     }

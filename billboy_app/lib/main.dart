@@ -13,7 +13,6 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'presentation/blocs/auth/auth_bloc.dart';
 import 'presentation/blocs/auth/auth_event.dart';
-import 'presentation/blocs/auth/auth_state.dart';
 import 'presentation/blocs/bill/bill_bloc.dart';
 import 'presentation/blocs/dashboard/dashboard_bloc.dart';
 import 'presentation/blocs/subscription/subscription_bloc.dart';
@@ -65,30 +64,43 @@ void main() async {
   runApp(const BillBoyApp());
 }
 
-class BillBoyApp extends StatelessWidget {
+class BillBoyApp extends StatefulWidget {
   const BillBoyApp({super.key});
+
+  @override
+  State<BillBoyApp> createState() => _BillBoyAppState();
+}
+
+class _BillBoyAppState extends State<BillBoyApp> {
+  // One router for the app's lifetime. Rebuilding it on each auth change would
+  // send the user back to the splash screen and hide sign-in errors.
+  late final _authBloc = di.sl<AuthBloc>()..add(AuthCheckStatusEvent());
+  late final _router = AppRouter.router(_authBloc);
+
+  @override
+  void dispose() {
+    _router.dispose();
+    _authBloc.close();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => di.sl<AuthBloc>()..add(AuthCheckStatusEvent())),
+        BlocProvider.value(value: _authBloc),
         BlocProvider(create: (_) => di.sl<BillBloc>()),
         BlocProvider(create: (_) => di.sl<DashboardBloc>()),
         BlocProvider(create: (_) => di.sl<WarrantyBloc>()),
         BlocProvider(create: (_) => di.sl<SubscriptionBloc>()),
       ],
-      child: BlocBuilder<AuthBloc, AuthState>(
-        builder: (context, authState) {
-          return MaterialApp.router(
-            title: 'BillBoy',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            themeMode: ThemeMode.system,
-            routerConfig: AppRouter.router(authState),
-          );
-        },
+      child: MaterialApp.router(
+        title: 'BillBoy',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: ThemeMode.system,
+        routerConfig: _router,
       ),
     );
   }
