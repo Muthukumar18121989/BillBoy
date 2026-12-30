@@ -1,4 +1,5 @@
 import 'package:billboy/core/errors/exceptions.dart';
+import 'package:billboy/core/services/attachment_storage.dart';
 import 'package:billboy/data/datasources/remote/auth_remote_datasource.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -15,6 +16,8 @@ class _UserInfo extends Mock implements UserInfo {}
 class _Credential extends Mock implements UserCredential {}
 
 class _Firestore extends Mock implements FirebaseFirestore {}
+
+class _Attachments extends Mock implements AttachmentStorage {}
 
 class _Batch extends Mock implements WriteBatch {}
 
@@ -41,6 +44,7 @@ void main() {
   late _User user;
   late _Ref profile;
   late List<_Batch> batches;
+  late _Attachments attachments;
   late AuthRemoteDataSourceImpl dataSource;
 
   setUpAll(() {
@@ -61,6 +65,8 @@ void main() {
     user = _User();
     profile = _Ref();
     batches = [];
+    attachments = _Attachments();
+    when(() => attachments.deleteAll(any())).thenAnswer((_) async {});
 
     final provider = _UserInfo();
     when(() => provider.providerId).thenReturn('password');
@@ -83,6 +89,9 @@ void main() {
     final docs = List.generate(1001, (_) {
       final doc = _BillDoc();
       when(() => doc.reference).thenReturn(_Ref());
+      when(doc.data).thenReturn({
+        'attachmentUrls': ['photo'],
+      });
       return doc;
     });
     when(() => snapshot.docs).thenReturn(docs);
@@ -93,7 +102,7 @@ void main() {
       return batch;
     });
 
-    dataSource = AuthRemoteDataSourceImpl(auth, firestore);
+    dataSource = AuthRemoteDataSourceImpl(auth, firestore, attachments);
   });
 
   test('a wrong password deletes nothing', () async {
@@ -107,6 +116,7 @@ void main() {
     );
 
     expect(batches, isEmpty);
+    verifyNever(() => attachments.deleteAll(any()));
     verifyNever(profile.delete);
     verifyNever(user.delete);
   });
@@ -127,6 +137,7 @@ void main() {
 
     await dataSource.deleteAccount(password: 'right');
 
+    verify(() => attachments.deleteAll(['photo'])).called(1001);
     expect(batches, hasLength(3));
     verify(() => batches.first.delete(any())).called(500);
     verify(() => batches.last.delete(any())).called(1);

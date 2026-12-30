@@ -98,8 +98,8 @@ class AppRouter {
           path: '/bill/form',
           builder: (context, state) {
             final extra = state.extra;
-            if (extra is OcrExtractedData) {
-              return BillFormPage(ocrData: extra);
+            if (extra is BillDraft) {
+              return BillFormPage(draft: extra);
             }
             if (extra is BillEntity) {
               return BillFormPage(existingBill: extra);

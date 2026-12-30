@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>BillBoy uses the camera to photograph your bills.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>BillBoy lets you attach photos of your bills.</string>
 </dict>
 </plist>

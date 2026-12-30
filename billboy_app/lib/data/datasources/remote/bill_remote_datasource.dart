@@ -1,10 +1,8 @@
-import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
-import 'package:path/path.dart' as path;
 
 import '../../../core/errors/exceptions.dart';
+import '../../../core/services/attachment_storage.dart';
 import '../../../domain/entities/bill_entity.dart';
 import '../../../domain/repositories/bill_repository.dart';
 import '../../models/bill_model.dart';
@@ -25,13 +23,19 @@ abstract class BillRemoteDataSource {
 
 class BillRemoteDataSourceImpl implements BillRemoteDataSource {
   final FirebaseFirestore _firestore;
-  final FirebaseStorage _storage;
+  final AttachmentStorage _attachments;
 
-  BillRemoteDataSourceImpl(this._firestore, this._storage);
+  BillRemoteDataSourceImpl(this._firestore, this._attachments);
 
   String get _userId => FirebaseAuth.instance.currentUser?.uid ?? '';
 
   CollectionReference get _bills => _firestore.collection('bills');
+
+  /// Offline, Firestore stores a write on the phone at once but its future
+  /// completes only when the server confirms. Stop waiting after a while; the
+  /// write is still sent when the phone is back online.
+  Future<void> _finishLater(Future<void> write) =>
+      write.timeout(const Duration(seconds: 10), onTimeout: () {});
 
   @override
   Future<List<BillEntity>> getBills({
@@ -92,7 +96,7 @@ class BillRemoteDataSourceImpl implements BillRemoteDataSource {
   Future<BillEntity> createBill(BillEntity bill) async {
     try {
       final model = BillModel.fromEntity(bill);
-      await _bills.doc(bill.id).set(model.toFirestore());
+      await _finishLater(_bills.doc(bill.id).set(model.toFirestore()));
       return bill;
     } catch (e) {
       throw ServerException('Failed to create bill: $e');
@@ -103,7 +107,7 @@ class BillRemoteDataSourceImpl implements BillRemoteDataSource {
   Future<BillEntity> updateBill(BillEntity bill) async {
     try {
       final model = BillModel.fromEntity(bill);
-      await _bills.doc(bill.id).update(model.toFirestore());
+      await _finishLater(_bills.doc(bill.id).update(model.toFirestore()));
       return bill;
     } catch (e) {
       throw ServerException('Failed to update bill: $e');
@@ -113,6 +117,10 @@ class BillRemoteDataSourceImpl implements BillRemoteDataSource {
   @override
   Future<void> deleteBill(String id) async {
     try {
+      // Photos first: once the bill is gone, nothing records where they are.
+      final doc = await _bills.doc(id).get();
+      if (!doc.exists) return;
+      await _attachments.deleteAll(BillModel.fromFirestore(doc).attachmentUrls);
       await _bills.doc(id).delete();
     } catch (e) {
       throw ServerException('Failed to delete bill: $e');
@@ -159,11 +167,11 @@ class BillRemoteDataSourceImpl implements BillRemoteDataSource {
   @override
   Future<String> uploadAttachment(String filePath, String billId) async {
     try {
-      final file = File(filePath);
-      final fileName = path.basename(filePath);
-      final ref = _storage.ref('bills/$_userId/$billId/$fileName');
-      await ref.putFile(file);
-      return await ref.getDownloadURL();
+      return await _attachments.upload(
+        filePath: filePath,
+        userId: _userId,
+        billId: billId,
+      );
     } catch (e) {
       throw StorageException('Failed to upload file: $e');
     }
@@ -172,8 +180,7 @@ class BillRemoteDataSourceImpl implements BillRemoteDataSource {
   @override
   Future<void> deleteAttachment(String attachmentUrl) async {
     try {
-      final ref = _storage.refFromURL(attachmentUrl);
-      await ref.delete();
+      await _attachments.deleteAll([attachmentUrl]);
     } catch (e) {
       throw StorageException('Failed to delete file: $e');
     }

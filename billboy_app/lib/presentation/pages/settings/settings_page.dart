@@ -4,6 +4,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/di/injection_container.dart';
+import '../../../core/services/reminder_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../blocs/auth/auth_bloc.dart';
 import '../../blocs/auth/auth_event.dart';
@@ -120,12 +122,7 @@ class SettingsPage extends StatelessWidget {
               _SettingsSection(
                 title: 'Notifications',
                 items: [
-                  _SettingsSwitchItem(
-                    icon: Icons.notifications_outlined,
-                    label: 'Push Notifications',
-                    value: true,
-                    onChanged: (v) {},
-                  ),
+                  const _ReminderSwitch(),
                   _SettingsSwitchItem(
                     icon: Icons.email_outlined,
                     label: 'Email Notifications',
@@ -341,6 +338,31 @@ class SettingsPage extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ReminderSwitch extends StatefulWidget {
+  const _ReminderSwitch();
+
+  @override
+  State<_ReminderSwitch> createState() => _ReminderSwitchState();
+}
+
+class _ReminderSwitchState extends State<_ReminderSwitch> {
+  final _reminders = sl<ReminderService>();
+  late bool _enabled = _reminders.isEnabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return _SettingsSwitchItem(
+      icon: Icons.notifications_outlined,
+      label: 'Warranty Reminders',
+      value: _enabled,
+      onChanged: (enabled) {
+        setState(() => _enabled = enabled);
+        _reminders.setEnabled(enabled);
+      },
     );
   }
 }

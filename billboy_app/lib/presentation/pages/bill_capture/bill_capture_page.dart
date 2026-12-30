@@ -1,17 +1,17 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:go_router/go_router.dart';
-import 'package:permission_handler/permission_handler.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../domain/entities/bill_entity.dart';
 import '../../blocs/bill/bill_bloc.dart';
 import '../../blocs/bill/bill_event.dart';
 import '../../blocs/bill/bill_state.dart';
+import '../../widgets/bill/photo_picker_field.dart';
 import '../../widgets/common/bb_snackbar.dart';
-import 'bill_form_page.dart';
 
 class BillCapturePage extends StatefulWidget {
   const BillCapturePage({super.key});
@@ -21,50 +21,17 @@ class BillCapturePage extends StatefulWidget {
 }
 
 class _BillCapturePageState extends State<BillCapturePage> {
-  final _picker = ImagePicker();
-  bool _isProcessing = false;
+  String? _photoPath;
 
-  Future<void> _captureFromCamera() async {
-    final status = await Permission.camera.request();
-    if (!status.isGranted) {
-      if (mounted) BBSnackbar.showError(context, 'Camera permission denied');
-      return;
+  Future<void> _addPhoto(ImageSource source) async {
+    final path = await pickBillPhoto(context, source);
+    if (path == null || !mounted) return;
+    if (AppConfig.ocrEnabled) {
+      _photoPath = path;
+      context.read<BillBloc>().add(BillExtractOcrEvent(path));
+    } else {
+      context.push('/bill/form', extra: BillDraft(photoPath: path));
     }
-
-    final image = await _picker.pickImage(
-      source: ImageSource.camera,
-      imageQuality: 90,
-      maxWidth: 2048,
-      maxHeight: 2048,
-    );
-    if (image != null && mounted) {
-      _processImage(image.path);
-    }
-  }
-
-  Future<void> _pickFromGallery() async {
-    final image = await _picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 90,
-      maxWidth: 2048,
-      maxHeight: 2048,
-    );
-    if (image != null && mounted) {
-      _processImage(image.path);
-    }
-  }
-
-  Future<void> _pickPdf() async {
-    // PDF picking via file_picker removed due to plugin compatibility issue.
-    // Use image_picker gallery as fallback for now.
-    final image = await _picker.pickImage(source: ImageSource.gallery);
-    if (image != null && mounted) {
-      _processImage(image.path);
-    }
-  }
-
-  void _processImage(String path) {
-    context.read<BillBloc>().add(BillExtractOcrEvent(path));
   }
 
   void _addManually() {
@@ -76,7 +43,10 @@ class _BillCapturePageState extends State<BillCapturePage> {
     return BlocListener<BillBloc, BillState>(
       listener: (context, state) {
         if (state is BillOcrExtractedState) {
-          context.push('/bill/form', extra: state.data);
+          context.push(
+            '/bill/form',
+            extra: BillDraft(photoPath: _photoPath!, ocrData: state.data),
+          );
         } else if (state is BillErrorState) {
           BBSnackbar.showError(context, state.message);
         }
@@ -114,7 +84,9 @@ class _BillCapturePageState extends State<BillCapturePage> {
             ).animate().fadeIn(),
             const SizedBox(height: 8),
             Text(
-              'Our AI will automatically extract all details',
+              AppConfig.ocrEnabled
+                  ? 'Our AI will automatically extract all details'
+                  : 'Attach a photo, then fill in the details',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: AppColors.textSecondaryLight,
                   ),
@@ -127,7 +99,7 @@ class _BillCapturePageState extends State<BillCapturePage> {
               subtitle: 'Capture bill with your camera',
               color: AppColors.primary,
               delay: 150,
-              onTap: _captureFromCamera,
+              onTap: () => _addPhoto(ImageSource.camera),
             ),
             const SizedBox(height: 16),
             _CaptureOptionCard(
@@ -136,16 +108,7 @@ class _BillCapturePageState extends State<BillCapturePage> {
               subtitle: 'Select an existing photo',
               color: AppColors.accent,
               delay: 250,
-              onTap: _pickFromGallery,
-            ),
-            const SizedBox(height: 16),
-            _CaptureOptionCard(
-              icon: Icons.picture_as_pdf_rounded,
-              title: 'Upload PDF',
-              subtitle: 'Import PDF invoice or warranty',
-              color: AppColors.error,
-              delay: 350,
-              onTap: _pickPdf,
+              onTap: () => _addPhoto(ImageSource.gallery),
             ),
             const SizedBox(height: 16),
             _CaptureOptionCard(
@@ -160,40 +123,43 @@ class _BillCapturePageState extends State<BillCapturePage> {
             const Spacer(),
 
             // AI Info banner
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.08),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.primary.withOpacity(0.2)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.auto_awesome_rounded,
-                      color: AppColors.primary, size: 24),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'AI-Powered Extraction',
-                          style:
-                              Theme.of(context).textTheme.titleSmall?.copyWith(
-                                    color: AppColors.primary,
-                                  ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Our OCR engine extracts product, price, warranty, and more automatically',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
+            if (AppConfig.ocrEnabled)
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.auto_awesome_rounded,
+                        color: AppColors.primary, size: 24),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'AI-Powered Extraction',
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleSmall
+                                ?.copyWith(
+                                  color: AppColors.primary,
+                                ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Our OCR engine extracts product, price, warranty, and more automatically',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ).animate().fadeIn(delay: 550.ms).slideY(begin: 0.2),
+                  ],
+                ),
+              ).animate().fadeIn(delay: 550.ms).slideY(begin: 0.2),
           ],
         ),
       ),

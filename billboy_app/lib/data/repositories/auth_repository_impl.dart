@@ -1,5 +1,6 @@
 import '../../core/errors/exceptions.dart';
 import '../../core/errors/failures.dart';
+import '../../core/services/reminder_service.dart';
 import '../../core/utils/either.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -9,8 +10,9 @@ import '../datasources/remote/auth_remote_datasource.dart';
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource _remote;
   final BillLocalDataSource _billCache;
+  final ReminderService _reminders;
 
-  AuthRepositoryImpl(this._remote, this._billCache);
+  AuthRepositoryImpl(this._remote, this._billCache, this._reminders);
 
   @override
   Future<Either<Failure, UserEntity>> signUp({
@@ -71,12 +73,17 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  /// The next person to use this phone must not see this user's bills.
+  Future<void> _clearDevice() async {
+    await _billCache.clearCache();
+    await _reminders.clear();
+  }
+
   @override
   Future<Either<Failure, void>> signOut() async {
     try {
       await _remote.signOut();
-      // The next person to sign in must not see this user's cached bills.
-      await _billCache.clearCache();
+      await _clearDevice();
       return const Right(null);
     } catch (e) {
       return Left(ServerFailure(e.toString()));
@@ -90,7 +97,7 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Either<Failure, void>> deleteAccount({String? password}) async {
     try {
       await _remote.deleteAccount(password: password);
-      await _billCache.clearCache();
+      await _clearDevice();
       return const Right(null);
     } on AuthException catch (e) {
       return Left(AuthFailure(e.message));

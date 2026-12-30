@@ -41,3 +41,10 @@
 -keep class com.google.android.play.core.splitcompat.** { *; }
 -keep class com.google.android.play.core.splitinstall.** { *; }
 -keep class com.google.android.play.core.tasks.** { *; }
+
+# flutter_local_notifications stores scheduled reminders with Gson, which needs
+# generic type information at runtime.
+-keepattributes Signature,*Annotation*
+-keep class com.dexterous.flutterlocalnotifications.** { *; }
+-keep,allowobfuscation,allowshrinking class com.google.gson.reflect.TypeToken
+-keep,allowobfuscation,allowshrinking class * extends com.google.gson.reflect.TypeToken

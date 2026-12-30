@@ -118,3 +118,11 @@ class OcrExtractedData extends Equatable {
   @override
   List<Object?> get props => [rawText, confidence];
 }
+
+/// A new bill started from a photo.
+class BillDraft {
+  final String photoPath;
+  final OcrExtractedData? ocrData;
+
+  const BillDraft({required this.photoPath, this.ocrData});
+}

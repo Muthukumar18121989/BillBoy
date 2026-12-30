@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../core/errors/exceptions.dart';
+import '../../../core/services/attachment_storage.dart';
 import '../../../domain/entities/user_entity.dart';
 
 abstract class AuthRemoteDataSource {
@@ -34,9 +35,10 @@ abstract class AuthRemoteDataSource {
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
+  final AttachmentStorage _attachments;
   final _googleSignIn = GoogleSignIn();
 
-  AuthRemoteDataSourceImpl(this._auth, this._firestore);
+  AuthRemoteDataSourceImpl(this._auth, this._firestore, this._attachments);
 
   CollectionReference get _users => _firestore.collection('users');
 
@@ -165,6 +167,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           .get();
       final refs = bills.docs.map((d) => d.reference).toList();
 
+      // Photos first: once the bills are gone, nothing records where they are.
+      for (final doc in bills.docs) {
+        await _attachments.deleteAll(
+          List<String>.from(doc.data()['attachmentUrls'] ?? const []),
+        );
+      }
+
       // A Firestore batch holds at most 500 writes.
       const batchSize = 500;
       for (var i = 0; i < refs.length; i += batchSize) {
@@ -177,6 +186,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       await user.delete();
     } on FirebaseAuthException catch (e) {
       throw AuthException(_mapFirebaseError(e.code));
+    } on FirebaseException catch (_) {
+      throw AuthException(
+        'Could not delete everything. Check your connection and try again',
+      );
     }
     await _googleSignIn.signOut();
   }

@@ -24,18 +24,28 @@ class BillLoadMoreEvent extends BillEvent {
 
 class BillCreateEvent extends BillEvent {
   final BillEntity bill;
-  const BillCreateEvent(this.bill);
+
+  /// Photos on this phone to upload with the bill.
+  final List<String> photoPaths;
+  const BillCreateEvent(this.bill, {this.photoPaths = const []});
 
   @override
-  List<Object?> get props => [bill];
+  List<Object?> get props => [bill, photoPaths];
 }
 
 class BillUpdateEvent extends BillEvent {
+  /// `bill.attachmentUrls` holds the uploaded photos to keep.
   final BillEntity bill;
-  const BillUpdateEvent(this.bill);
+  final List<String> photoPaths;
+  final List<String> removedPhotoUrls;
+  const BillUpdateEvent(
+    this.bill, {
+    this.photoPaths = const [],
+    this.removedPhotoUrls = const [],
+  });
 
   @override
-  List<Object?> get props => [bill.id];
+  List<Object?> get props => [bill.id, photoPaths, removedPhotoUrls];
 }
 
 class BillDeleteEvent extends BillEvent {
@@ -69,15 +79,6 @@ class BillExtractOcrEvent extends BillEvent {
 
   @override
   List<Object?> get props => [filePath];
-}
-
-class BillUploadAttachmentEvent extends BillEvent {
-  final String filePath;
-  final String billId;
-  const BillUploadAttachmentEvent(this.filePath, this.billId);
-
-  @override
-  List<Object?> get props => [filePath, billId];
 }
 
 class BillExportCsvEvent extends BillEvent {}

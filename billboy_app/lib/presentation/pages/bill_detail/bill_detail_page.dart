@@ -12,6 +12,7 @@ import '../../../domain/entities/bill_entity.dart';
 import '../../blocs/bill/bill_bloc.dart';
 import '../../blocs/bill/bill_event.dart';
 import '../../blocs/bill/bill_state.dart';
+import '../../widgets/bill/photo_picker_field.dart';
 import '../../widgets/common/bb_snackbar.dart';
 
 class BillDetailPage extends StatelessWidget {
@@ -116,7 +117,7 @@ class BillDetailPage extends StatelessWidget {
             Text(
               [bill.brandName, bill.modelNumber]
                   .where((e) => e != null)
-                  .join(' â€¢ '),
+                  .join(' • '),
               style: Theme.of(context)
                   .textTheme
                   .bodyMedium
@@ -237,8 +238,8 @@ class BillDetailPage extends StatelessWidget {
                   color: AppColors.primary.withOpacity(0.1),
                   border: Border.all(color: AppColors.borderLight),
                 ),
-                child: const Icon(Icons.image_rounded,
-                    color: AppColors.primary, size: 32),
+                clipBehavior: Clip.antiAlias,
+                child: BillPhoto(url: url),
               ),
             );
           }).toList(),
@@ -264,7 +265,7 @@ class BillDetailPage extends StatelessWidget {
         builder: (_) => Scaffold(
           appBar: AppBar(title: const Text('Receipt')),
           body: InteractiveViewer(
-            child: Center(child: Image.network(url, fit: BoxFit.contain)),
+            child: Center(child: BillPhoto(url: url, fit: BoxFit.contain)),
           ),
         ),
       ),

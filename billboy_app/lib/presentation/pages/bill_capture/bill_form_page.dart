@@ -13,15 +13,16 @@ import '../../blocs/auth/auth_state.dart';
 import '../../blocs/bill/bill_bloc.dart';
 import '../../blocs/bill/bill_event.dart';
 import '../../blocs/bill/bill_state.dart';
+import '../../widgets/bill/photo_picker_field.dart';
 import '../../widgets/common/bb_text_field.dart';
 import '../../widgets/common/bb_button.dart';
 import '../../widgets/common/bb_snackbar.dart';
 
 class BillFormPage extends StatefulWidget {
-  final OcrExtractedData? ocrData;
+  final BillDraft? draft;
   final BillEntity? existingBill;
 
-  const BillFormPage({super.key, this.ocrData, this.existingBill});
+  const BillFormPage({super.key, this.draft, this.existingBill});
 
   @override
   State<BillFormPage> createState() => _BillFormPageState();
@@ -45,14 +46,18 @@ class _BillFormPageState extends State<BillFormPage> {
   String _selectedCategory = 'Electronics';
   DateTime _purchaseDate = DateTime.now();
   int _currentStep = 0;
+  late final List<String> _photoUrls;
+  final List<String> _photoPaths = [];
 
   bool get _isEditing => widget.existingBill != null;
 
   @override
   void initState() {
     super.initState();
-    final ocr = widget.ocrData;
+    final ocr = widget.draft?.ocrData;
     final existing = widget.existingBill;
+    _photoUrls = [...?existing?.attachmentUrls];
+    if (widget.draft != null) _photoPaths.add(widget.draft!.photoPath);
 
     _productNameController = TextEditingController(
         text: existing?.productName ?? ocr?.productName ?? '');
@@ -145,15 +150,28 @@ class _BillFormPageState extends State<BillFormPage> {
       notes: _notesController.text.trim().isNotEmpty
           ? _notesController.text.trim()
           : null,
+      // Fields this form does not show must survive an edit.
+      storeAddress: widget.existingBill?.storeAddress,
+      thumbnailUrl: widget.existingBill?.thumbnailUrl,
+      ocrText: widget.existingBill?.ocrText,
+      attachmentUrls: _photoUrls,
       warrantyStatus: WarrantyStatus.noWarranty,
       createdAt: widget.existingBill?.createdAt ?? DateTime.now(),
       updatedAt: DateTime.now(),
     );
 
     if (_isEditing) {
-      context.read<BillBloc>().add(BillUpdateEvent(bill));
+      context.read<BillBloc>().add(BillUpdateEvent(
+            bill,
+            photoPaths: _photoPaths,
+            removedPhotoUrls: widget.existingBill!.attachmentUrls
+                .where((url) => !_photoUrls.contains(url))
+                .toList(),
+          ));
     } else {
-      context.read<BillBloc>().add(BillCreateEvent(bill));
+      context
+          .read<BillBloc>()
+          .add(BillCreateEvent(bill, photoPaths: _photoPaths));
     }
   }
 
@@ -172,8 +190,18 @@ class _BillFormPageState extends State<BillFormPage> {
     return BlocListener<BillBloc, BillState>(
       listener: (context, state) {
         if (state is BillCreatedState || state is BillUpdatedState) {
-          BBSnackbar.showSuccess(context,
-              _isEditing ? 'Bill updated!' : 'Bill saved successfully!');
+          final photoFailed = state is BillCreatedState
+              ? state.photoFailed
+              : (state as BillUpdatedState).photoFailed;
+          if (photoFailed) {
+            BBSnackbar.showWarning(
+              context,
+              'Bill saved, but a photo didn\'t upload. Edit the bill to add it again.',
+            );
+          } else {
+            BBSnackbar.showSuccess(context,
+                _isEditing ? 'Bill updated!' : 'Bill saved successfully!');
+          }
           context.go('/home');
         } else if (state is BillLimitReachedState) {
           context.go('/subscription', extra: true);
@@ -189,7 +217,7 @@ class _BillFormPageState extends State<BillFormPage> {
             onPressed: () => context.pop(),
           ),
           actions: [
-            if (widget.ocrData != null)
+            if (widget.draft?.ocrData != null)
               Container(
                 margin: const EdgeInsets.only(right: 16),
                 padding:
@@ -244,7 +272,7 @@ class _BillFormPageState extends State<BillFormPage> {
                                 ? (_isEditing ? 'Update Bill' : 'Save Bill')
                                 : 'Continue',
                             onPressed: details.onStepContinue ?? () {},
-                            isLoading: state is BillLoadingState,
+                            isLoading: state is BillSavingState,
                           );
                         },
                       ),
@@ -291,7 +319,16 @@ class _BillFormPageState extends State<BillFormPage> {
 
   Widget _buildProductInfoStep() {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        PhotoPickerField(
+          urls: _photoUrls,
+          paths: _photoPaths,
+          onAdd: (path) => setState(() => _photoPaths.add(path)),
+          onRemoveUrl: (url) => setState(() => _photoUrls.remove(url)),
+          onRemovePath: (path) => setState(() => _photoPaths.remove(path)),
+        ),
+        const SizedBox(height: 20),
         BBTextField(
           controller: _productNameController,
           label: 'Product Name *',

@@ -63,6 +63,10 @@ jobs:
           flutter pub get
           flutter build apk --release --target-platform android-x64 \
             --dart-define-from-file=.dart-defines.example
+          cp build/app/outputs/flutter-apk/app-release.apk ../app.apk
+          flutter build apk --release --target-platform android-x64 \
+            -t tool/reminder_smoke.dart
+          cp build/app/outputs/flutter-apk/app-release.apk ../reminder-test.apk
 
       - name: Enable KVM
         run: |
@@ -76,7 +80,9 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
-          script: ./scripts/android-smoke-test.sh billboy_app/build/app/outputs/flutter-apk/app-release.apk
+          script: |
+            ./scripts/android-smoke-test.sh app.apk
+            ./scripts/android-reminder-test.sh reminder-test.apk
 
       - name: Upload screenshot and log
         if: always()

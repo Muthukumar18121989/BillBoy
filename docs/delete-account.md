@@ -6,7 +6,7 @@
 2. Go to **Settings**, then **Delete Account**.
 3. Confirm with your password or your Google account.
 
-Your account, profile and all your bills are permanently deleted straight away.
+Your account, profile, bills and bill photos are permanently deleted straight away.
 
 ## Without the app
 

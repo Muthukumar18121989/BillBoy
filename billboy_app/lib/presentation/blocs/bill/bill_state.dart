@@ -47,20 +47,29 @@ class BillLoadedState extends BillState {
   List<Object?> get props => [bills, hasMore, currentPage, totalCount];
 }
 
+/// A bill and its photos are being saved.
+class BillSavingState extends BillState {}
+
 class BillCreatedState extends BillState {
   final BillEntity bill;
-  const BillCreatedState(this.bill);
+
+  /// The bill was saved, but at least one new photo was not.
+  final bool photoFailed;
+  const BillCreatedState(this.bill, {this.photoFailed = false});
 
   @override
-  List<Object?> get props => [bill.id];
+  List<Object?> get props => [bill.id, photoFailed];
 }
 
 class BillUpdatedState extends BillState {
   final BillEntity bill;
-  const BillUpdatedState(this.bill);
+
+  /// The bill was saved, but at least one new photo was not.
+  final bool photoFailed;
+  const BillUpdatedState(this.bill, {this.photoFailed = false});
 
   @override
-  List<Object?> get props => [bill.id];
+  List<Object?> get props => [bill.id, photoFailed];
 }
 
 class BillDeletedState extends BillState {

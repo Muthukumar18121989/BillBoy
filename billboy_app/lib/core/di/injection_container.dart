@@ -23,10 +23,12 @@ import '../config/app_config.dart';
 import '../network/dio_client.dart';
 import '../services/admob_service.dart';
 import '../services/analytics_service.dart';
+import '../services/attachment_storage.dart';
 import '../services/entitlement_service.dart';
 import '../services/notification_service.dart';
 import '../services/ocr_service.dart';
 import '../services/purchase_service.dart';
+import '../services/reminder_service.dart';
 import '../../data/datasources/remote/subscription_remote_datasource.dart';
 import '../../data/repositories/subscription_repository_impl.dart';
 import '../../domain/repositories/subscription_repository.dart';
@@ -62,19 +64,35 @@ Future<void> init() async {
   sl.registerSingleton<OcrService>(OcrService());
   sl.registerSingleton<PurchaseService>(PurchaseService());
 
-  await sl<NotificationService>().initialize();
+  try {
+    await sl<NotificationService>().initialize();
+  } catch (e) {
+    debugPrint('NotificationService failed to start: $e');
+  }
   if (AppConfig.purchasesEnabled) {
     _startInBackground('PurchaseService', sl<PurchaseService>().initialize);
   }
 
+  sl.registerLazySingleton<AttachmentStorage>(
+    () => AttachmentStorage(sl<FirebaseStorage>()),
+  );
+  sl.registerLazySingleton<ReminderService>(
+    () => ReminderService(
+      sl<BillRepository>(),
+      sl<NotificationService>(),
+      prefs,
+    ),
+  );
+
   // Data Sources
   sl.registerLazySingleton<AuthRemoteDataSource>(
-    () => AuthRemoteDataSourceImpl(sl<FirebaseAuth>(), sl<FirebaseFirestore>()),
+    () => AuthRemoteDataSourceImpl(
+        sl<FirebaseAuth>(), sl<FirebaseFirestore>(), sl<AttachmentStorage>()),
   );
 
   sl.registerLazySingleton<BillRemoteDataSource>(
     () => BillRemoteDataSourceImpl(
-        sl<FirebaseFirestore>(), sl<FirebaseStorage>()),
+        sl<FirebaseFirestore>(), sl<AttachmentStorage>()),
   );
 
   sl.registerLazySingleton<BillLocalDataSource>(
@@ -86,6 +104,7 @@ Future<void> init() async {
     () => AuthRepositoryImpl(
       sl<AuthRemoteDataSource>(),
       sl<BillLocalDataSource>(),
+      sl<ReminderService>(),
     ),
   );
 
@@ -116,8 +135,8 @@ Future<void> init() async {
 
   // BLoCs
   sl.registerFactory<AuthBloc>(() => AuthBloc(sl<AuthRepository>()));
-  sl.registerFactory<BillBloc>(
-      () => BillBloc(sl<BillRepository>(), sl<EntitlementService>()));
+  sl.registerFactory<BillBloc>(() => BillBloc(
+      sl<BillRepository>(), sl<EntitlementService>(), sl<ReminderService>()));
   sl.registerFactory<DashboardBloc>(() => DashboardBloc(sl<BillRepository>()));
   sl.registerFactory<WarrantyBloc>(() => WarrantyBloc(sl<BillRepository>()));
   sl.registerFactory<SubscriptionBloc>(
