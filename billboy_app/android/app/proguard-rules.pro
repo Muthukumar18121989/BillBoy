@@ -48,3 +48,8 @@
 -keep class com.dexterous.flutterlocalnotifications.** { *; }
 -keep,allowobfuscation,allowshrinking class com.google.gson.reflect.TypeToken
 -keep,allowobfuscation,allowshrinking class * extends com.google.gson.reflect.TypeToken
+
+# Room creates its databases by reflection. The Android Gradle Plugin 9 no longer
+# keeps default constructors implied by library rules, and without this one
+# WorkManager (used by the ads SDK) crashes the app on launch.
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
